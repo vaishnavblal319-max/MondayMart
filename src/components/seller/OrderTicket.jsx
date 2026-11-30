@@ -19,7 +19,7 @@ export const OrderTicket = ({ order }) => {
   const [error, setError] = useState('');
   const [showQr, setShowQr] = useState(false);
 
-  const handleVerify = (e) => {
+  const handleVerify = async (e) => {
     e.preventDefault();
     setError('');
     if (!pinInput.trim()) {
@@ -27,7 +27,7 @@ export const OrderTicket = ({ order }) => {
       return;
     }
 
-    const result = verifyOrderPin(order.id, pinInput);
+    const result = await verifyOrderPin(order.id, pinInput);
     if (!result.success) {
       setError(result.error);
     } else {
@@ -35,8 +35,8 @@ export const OrderTicket = ({ order }) => {
     }
   };
 
-  const handleQuickVerify = () => {
-    verifyOrderPin(order.id, order.pin);
+  const handleQuickVerify = async () => {
+    await verifyOrderPin(order.id, order.pin);
   };
 
   const isCompleted = order.status === 'completed';
