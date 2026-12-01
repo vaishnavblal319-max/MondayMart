@@ -15,7 +15,6 @@ import {
   Flame,
   Plus,
   Minus,
-  Check,
 } from 'lucide-react';
 import { useMarket } from '../../context/MarketContext';
 import { useAuth } from '../../context/AuthContext';
@@ -70,72 +69,71 @@ export const LandingPage = ({
   return (
     <div style={{ paddingBottom: '5rem' }}>
       {/* ──────────────────────────────────────────────────────────────────────────
-          1. FIRST SECTION: CATCHY HEADER & AMAZON/FLIPKART STYLE SWIPEABLE POSTERS
+          1. FIRST SECTION: HEADER & SWIPEABLE POSTERS
           ────────────────────────────────────────────────────────────────────────── */}
       <section
         style={{
-          padding: '2.5rem 0 1rem',
+          padding: 'clamp(1.25rem, 3vw, 2.25rem) 0 0.75rem',
           background: 'linear-gradient(180deg, rgba(255, 242, 0, 0.05) 0%, rgba(9, 9, 11, 0) 100%)',
         }}
       >
         <div className="container">
-          {/* Catchy Top Pitch / Announcement Ticker */}
           <div
             style={{
               display: 'flex',
               flexWrap: 'wrap',
-              alignItems: 'center',
+              alignItems: 'flex-end',
               justifyContent: 'space-between',
-              gap: '1rem',
-              marginBottom: '1.75rem',
+              gap: '0.85rem',
+              marginBottom: '1.25rem',
             }}
           >
             <div>
               <div
                 className="badge badge-iedc"
                 style={{
-                  padding: '0.45rem 1rem',
-                  fontSize: '0.78rem',
-                  marginBottom: '0.65rem',
-                  gap: '0.45rem',
+                  padding: '0.32rem 0.75rem',
+                  fontSize: '0.7rem',
+                  marginBottom: '0.5rem',
+                  gap: '0.4rem',
                 }}
               >
-                <Flame size={14} color="#fff200" />
-                <span>HOT CAMPUS DEALS & STUDENT VENTURES</span>
+                <Flame size={13} color="#fff200" />
+                <span>IEDC CAMPUS MARKET</span>
               </div>
               <h1
                 style={{
-                  fontSize: 'clamp(1.8rem, 3.6vw, 2.7rem)',
+                  fontSize: 'clamp(1.45rem, 3.4vw, 2.45rem)',
                   fontWeight: 800,
                   lineHeight: 1.15,
                   color: '#ffffff',
                   fontFamily: 'var(--font-heading)',
                 }}
               >
-                Campus Buzz, Announcements &{' '}
+                Campus Bites.{' '}
                 <span className="text-neon" style={{ color: '#fff200' }}>
                   Zero Queues.
                 </span>
               </h1>
-              <p style={{ color: '#a1a1aa', fontSize: '1rem', marginTop: '0.35rem', maxWidth: '620px' }}>
-                Browse official campus event brochures and notices below, pre-order from student culinary ventures, and pick up in seconds with verified PIN passes.
+              <p style={{ color: '#a1a1aa', fontSize: 'clamp(0.86rem, 1.3vw, 0.98rem)', marginTop: '0.3rem', maxWidth: '500px' }}>
+                Order from student stalls and pick up fast with a 4-digit PIN.
               </p>
             </div>
 
             {/* Quick action buttons */}
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <button onClick={onExploreMenu} className="btn btn-secondary btn-sm" style={{ gap: '0.4rem' }}>
-                <ShoppingBag size={16} />
+                <ShoppingBag size={15} />
                 <span>View Menu</span>
               </button>
               {currentUser?.role === 'seller' ? (
                 <button
                   onClick={onSwitchToSeller}
                   className="btn btn-primary btn-sm"
-                  style={{ gap: '0.45rem', boxShadow: '0 0 16px rgba(255, 242, 0, 0.45)', fontWeight: 800 }}
+                  style={{ gap: '0.4rem', boxShadow: '0 0 16px rgba(255, 242, 0, 0.45)', fontWeight: 800 }}
                 >
-                  <Store size={16} />
-                  <span>Seller Portal (Add Items & Orders)</span>
+                  <Store size={15} />
+                  <span>Seller Portal</span>
                 </button>
               ) : (
                 <button
@@ -143,7 +141,7 @@ export const LandingPage = ({
                   className="btn btn-secondary btn-sm"
                   style={{ borderColor: 'rgba(255, 242, 0, 0.4)', color: '#fff200' }}
                 >
-                  <Rocket size={16} />
+                  <Rocket size={15} />
                   <span>Open Stall</span>
                 </button>
               )}
@@ -163,96 +161,96 @@ export const LandingPage = ({
       <section
         id="shortlisted-menu-section"
         style={{
-          padding: '2.5rem 0 4rem',
+          padding: 'clamp(1.75rem, 4vw, 2.5rem) 0 clamp(2.5rem, 5vw, 3.75rem)',
           backgroundColor: '#0c0c10',
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
         <div className="container">
-          {/* Section Header with "Show Full Menu" Toggle */}
+          {/* Section Header with "Full Menu" Toggle */}
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'flex-end',
-              marginBottom: '2rem',
+              marginBottom: '1.5rem',
               flexWrap: 'wrap',
-              gap: '1.25rem',
+              gap: '1rem',
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
                 <span
                   className="badge"
                   style={{
                     backgroundColor: 'rgba(255, 242, 0, 0.15)',
                     color: '#fff200',
                     border: '1px solid rgba(255, 242, 0, 0.35)',
-                    fontSize: '0.72rem',
+                    fontSize: '0.68rem',
                   }}
                 >
-                  <Sparkles size={13} />
-                  <span>CURATED CAMPUS SPECIALS</span>
+                  <Sparkles size={12} />
+                  <span>FEATURED PICKS</span>
                 </span>
-                <span style={{ fontSize: '0.8rem', color: '#a1a1aa' }}>
-                  {showFullMenu ? `Showing ${fullFilteredProducts.length} items` : `Showing 4 Shortlisted Items`}
+                <span style={{ fontSize: '0.78rem', color: '#a1a1aa' }}>
+                  {showFullMenu ? `${fullFilteredProducts.length} items` : 'Top 4'}
                 </span>
               </div>
               <h2
                 style={{
-                  fontSize: 'clamp(1.6rem, 2.8vw, 2.2rem)',
+                  fontSize: 'clamp(1.35rem, 2.6vw, 2rem)',
                   fontWeight: 800,
                   color: '#ffffff',
                   fontFamily: 'var(--font-heading)',
                 }}
               >
-                {showFullMenu ? 'Complete Campus Menu' : "Today's Shortlisted Menu"}
+                {showFullMenu ? 'Full Menu' : 'Popular Picks'}
               </h2>
-              <p style={{ color: '#a1a1aa', fontSize: '0.92rem', marginTop: '0.25rem' }}>
+              <p style={{ color: '#a1a1aa', fontSize: 'clamp(0.84rem, 1.2vw, 0.92rem)', marginTop: '0.2rem' }}>
                 {showFullMenu
-                  ? 'Explore the entire catalog of snacks, meals, drinks & bakery from student stalls.'
-                  : 'Handpicked top-rated student specialties ready for express pickup.'}
+                  ? 'All snacks, meals & drinks from campus stalls.'
+                  : 'Top student stall specials ready for pickup.'}
               </p>
             </div>
 
             {/* Toggle Button for Full Menu */}
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <button
                 onClick={() => setShowFullMenu(!showFullMenu)}
-                className="btn btn-primary"
+                className="btn btn-primary btn-sm"
                 style={{
-                  gap: '0.5rem',
-                  padding: '0.65rem 1.35rem',
-                  borderRadius: '12px',
-                  boxShadow: '0 0 20px rgba(255, 242, 0, 0.35)',
+                  gap: '0.4rem',
+                  padding: '0.55rem 1rem',
+                  borderRadius: '10px',
+                  boxShadow: '0 0 18px rgba(255, 242, 0, 0.3)',
                 }}
               >
                 {showFullMenu ? (
                   <>
-                    <span>Hide Full Menu (Show Shortlisted)</span>
-                    <ChevronUp size={18} />
+                    <span>Show Less</span>
+                    <ChevronUp size={16} />
                   </>
                 ) : (
                   <>
-                    <span>Show Full Menu</span>
-                    <ChevronDown size={18} />
+                    <span>Full Menu</span>
+                    <ChevronDown size={16} />
                   </>
                 )}
               </button>
 
               <button
                 onClick={onExploreMenu}
-                className="btn btn-secondary"
+                className="btn btn-secondary btn-sm"
                 style={{
-                  padding: '0.65rem 1.2rem',
-                  borderRadius: '12px',
+                  padding: '0.55rem 0.95rem',
+                  borderRadius: '10px',
                   borderColor: 'rgba(255, 255, 255, 0.15)',
-                  gap: '0.45rem',
+                  gap: '0.4rem',
                 }}
               >
-                <span>Full Order Dashboard</span>
-                <ArrowRight size={16} />
+                <span>Order All</span>
+                <ArrowRight size={15} />
               </button>
             </div>
           </div>
@@ -262,27 +260,27 @@ export const LandingPage = ({
             <div
               style={{
                 backgroundColor: '#121217',
-                borderRadius: '18px',
-                padding: '1.25rem',
-                marginBottom: '2rem',
+                borderRadius: '16px',
+                padding: '1rem',
+                marginBottom: '1.5rem',
                 border: '1px solid rgba(255, 255, 255, 0.1)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '1rem',
+                gap: '0.85rem',
                 animation: 'slideUp 0.25s ease-out',
               }}
             >
               {/* Search + Veg Toggle */}
-              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                <div style={{ position: 'relative', flex: 1, minWidth: '240px' }}>
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{ position: 'relative', flex: 1, minWidth: 'min(100%, 220px)' }}>
                   <Search
-                    size={18}
+                    size={17}
                     color="#fff200"
                     style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
                   />
                   <input
                     type="text"
-                    placeholder="Search dishes, drinks, or student stalls..."
+                    placeholder="Search dishes or stalls..."
                     className="form-input"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -300,7 +298,7 @@ export const LandingPage = ({
                     fontSize: '0.85rem',
                     fontWeight: 600,
                     color: vegOnly ? '#10b981' : '#a1a1aa',
-                    padding: '0.6rem 1rem',
+                    padding: '0.55rem 0.9rem',
                     backgroundColor: vegOnly ? 'rgba(16, 185, 129, 0.15)' : '#181822',
                     borderRadius: '10px',
                     border: vegOnly ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.12)',
@@ -312,20 +310,20 @@ export const LandingPage = ({
                     onChange={(e) => setVegOnly(e.target.checked)}
                     style={{ accentColor: '#10b981' }}
                   />
-                  <span>Pure Veg Only</span>
+                  <span>Veg Only</span>
                 </label>
               </div>
 
               {/* Category Pills */}
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
                 {categories.map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
                     style={{
-                      padding: '0.4rem 0.95rem',
+                      padding: '0.35rem 0.85rem',
                       borderRadius: '9999px',
-                      fontSize: '0.82rem',
+                      fontSize: '0.8rem',
                       fontWeight: 600,
                       cursor: 'pointer',
                       transition: 'var(--transition)',
@@ -345,8 +343,8 @@ export const LandingPage = ({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
-              gap: '1.75rem',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
+              gap: '1.25rem',
             }}
           >
             {/* When showFullMenu is FALSE: Render the 4 Shortlisted Items */}
@@ -689,68 +687,67 @@ export const LandingPage = ({
       </section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          3. THIRD SECTION: THE DESCRIPTION WHICH WAS EARLIER AT THE FIRST
-             (Hero Pitch, IEDC Hub Details, QR & PIN Simulation, How It Operates)
+          3. THIRD SECTION: HERO PITCH & QR PICKUP PREVIEW
           ────────────────────────────────────────────────────────────────────────── */}
       <section
         style={{
           position: 'relative',
           overflow: 'hidden',
-          padding: '4.5rem 0 3.5rem',
+          padding: 'clamp(2.25rem, 5vw, 4rem) 0',
           background: 'linear-gradient(180deg, rgba(9, 9, 11, 0) 0%, rgba(255, 242, 0, 0.04) 50%, rgba(9, 9, 11, 0) 100%)',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
-        <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3.5rem', alignItems: 'center' }}>
-          {/* Left Column: The Original Hero Pitch & Description */}
+        <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: 'clamp(1.75rem, 4vw, 3.25rem)', alignItems: 'center' }}>
+          {/* Left Column: Pitch */}
           <div>
             <div
               className="badge badge-iedc"
               style={{
-                padding: '0.45rem 1rem',
-                fontSize: '0.78rem',
-                marginBottom: '1.5rem',
-                gap: '0.5rem',
+                padding: '0.35rem 0.8rem',
+                fontSize: '0.7rem',
+                marginBottom: '1rem',
+                gap: '0.4rem',
               }}
             >
-              <Zap size={14} color="#fff200" />
-              <span>IEDC Student Innovation & Entrepreneurship Hub</span>
+              <Zap size={13} color="#fff200" />
+              <span>IEDC VENTURE HUB</span>
             </div>
 
             <h2
               style={{
-                fontSize: 'clamp(2.2rem, 4.2vw, 3.4rem)',
+                fontSize: 'clamp(1.65rem, 4vw, 3rem)',
                 lineHeight: 1.15,
                 fontWeight: 800,
                 color: '#ffffff',
-                marginBottom: '1.25rem',
+                marginBottom: '0.9rem',
                 fontFamily: 'var(--font-heading)',
               }}
             >
-              Empowering Student Ventures.{' '}
+              Student Stalls.{' '}
               <span className="text-neon" style={{ color: '#fff200' }}>
-                Zero Queue.
+                Fast Pickup.
               </span>{' '}
-              Instant QR & PIN Pickup.
+              Instant QR &amp; PIN.
             </h2>
 
             <p
               style={{
-                fontSize: '1.1rem',
+                fontSize: 'clamp(0.9rem, 1.4vw, 1.05rem)',
                 color: '#a1a1aa',
-                lineHeight: 1.65,
-                marginBottom: '2rem',
-                maxWidth: '560px',
+                lineHeight: 1.55,
+                marginBottom: '1.5rem',
+                maxWidth: '480px',
               }}
             >
-              The official campus marketplace powered by our <strong>IEDC team</strong>. Discover student-led culinary stalls, innovative crafts, and daily campus bites. Order seamlessly and collect at stalls with an encrypted <strong>dynamic QR pass and verified 4-digit PIN</strong>.
+              Powered by <strong>IEDC</strong>. Order from campus stalls in seconds and pick up with your <strong>QR pass &amp; 4-digit PIN</strong>.
             </p>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
-              <button onClick={onExploreMenu} className="btn btn-primary btn-lg" style={{ gap: '0.6rem' }}>
-                <ShoppingBag size={20} />
-                <span>Explore Campus Stalls</span>
-                <ArrowRight size={18} />
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+              <button onClick={onExploreMenu} className="btn btn-primary btn-lg" style={{ gap: '0.5rem' }}>
+                <ShoppingBag size={18} />
+                <span>Explore Stalls</span>
+                <ArrowRight size={16} />
               </button>
 
               <button
@@ -758,24 +755,24 @@ export const LandingPage = ({
                 className="btn btn-secondary btn-lg"
                 style={{ borderColor: 'rgba(255, 242, 0, 0.4)', color: '#fff200' }}
               >
-                <Rocket size={20} />
-                <span>Launch Student Venture</span>
+                <Rocket size={18} />
+                <span>Launch Venture</span>
               </button>
             </div>
 
             {/* Micro proof badges */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: '#d4d4d8' }}>
-                <CheckCircle2 size={18} color="#10b981" />
-                <span>Verified IEDC Campus Stalls</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '1.75rem', paddingTop: '1.25rem', borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', color: '#d4d4d8' }}>
+                <CheckCircle2 size={16} color="#10b981" />
+                <span>Verified Stalls</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: '#d4d4d8' }}>
-                <QrCode size={18} color="#fff200" />
-                <span>PIN-Secured Pickup Protocol</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', color: '#d4d4d8' }}>
+                <QrCode size={16} color="#fff200" />
+                <span>PIN Pickup</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: '#d4d4d8' }}>
-                <Award size={18} color="#06b6d4" />
-                <span>100% Student Incubated</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', color: '#d4d4d8' }}>
+                <Award size={16} color="#06b6d4" />
+                <span>Student-Run</span>
               </div>
             </div>
           </div>
@@ -785,20 +782,20 @@ export const LandingPage = ({
             <div
               style={{
                 background: '#121217',
-                borderRadius: '24px',
-                padding: '1.5rem',
+                borderRadius: '20px',
+                padding: 'clamp(1rem, 3vw, 1.4rem)',
                 boxShadow: '0 25px 60px rgba(0, 0, 0, 0.8), 0 0 25px rgba(255, 242, 0, 0.15)',
                 border: '1px solid rgba(255, 242, 0, 0.3)',
-                maxWidth: '400px',
+                maxWidth: '390px',
                 width: '100%',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                <span className="badge badge-success" style={{ fontSize: '0.72rem' }}>● LIVE VENTURE SIMULATION</span>
-                <span style={{ fontSize: '0.8rem', color: '#fff200', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>#MM-IEDC84</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="badge badge-success" style={{ fontSize: '0.68rem' }}>● LIVE ORDER PASS</span>
+                <span style={{ fontSize: '0.78rem', color: '#fff200', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>#MM-IEDC84</span>
               </div>
 
-              <div style={{ position: 'relative', borderRadius: '16px', overflow: 'hidden', height: '180px', marginBottom: '1.25rem' }}>
+              <div style={{ position: 'relative', borderRadius: '14px', overflow: 'hidden', height: '165px', marginBottom: '1rem' }}>
                 <img
                   src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80"
                   alt="Truffle Smash Burger"
@@ -811,13 +808,13 @@ export const LandingPage = ({
                     left: 0,
                     right: 0,
                     background: 'linear-gradient(to top, rgba(0,0,0,0.92), transparent)',
-                    padding: '0.85rem',
+                    padding: '0.75rem',
                     color: '#ffffff',
                   }}
                 >
-                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Truffle Glazed Smash Burger</div>
-                  <div style={{ fontSize: '0.8rem', color: '#fff200', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <span>By The Burger Guild</span> • <span style={{ color: '#a1a1aa' }}>Stall #04 Campus Quad</span>
+                  <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>Truffle Smash Burger</div>
+                  <div style={{ fontSize: '0.76rem', color: '#fff200', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <span>The Burger Guild</span> • <span style={{ color: '#a1a1aa' }}>Stall #04</span>
                   </div>
                 </div>
               </div>
@@ -827,22 +824,22 @@ export const LandingPage = ({
                 style={{
                   background: '#09090b',
                   border: '2px dashed rgba(255, 242, 0, 0.4)',
-                  borderRadius: '16px',
-                  padding: '1.2rem',
+                  borderRadius: '14px',
+                  padding: '1rem',
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Student Order Verification Pass
+                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Pickup PIN
                 </div>
-                <div style={{ margin: '0.75rem 0' }}>
-                  <div className="pin-pill" style={{ fontSize: '1.4rem', padding: '0.4rem 1.2rem', color: '#fff200', borderColor: '#fff200' }}>
+                <div style={{ margin: '0.55rem 0' }}>
+                  <div className="pin-pill" style={{ fontSize: '1.3rem', padding: '0.35rem 1.05rem', color: '#fff200', borderColor: '#fff200' }}>
                     7492
                   </div>
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#34d399', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem' }}>
-                  <CheckCircle2 size={14} />
-                  <span>Instant Scannable QR & PIN on Checkout</span>
+                <div style={{ fontSize: '0.74rem', color: '#34d399', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem' }}>
+                  <CheckCircle2 size={13} />
+                  <span>Instant QR &amp; PIN on checkout</span>
                 </div>
               </div>
             </div>
@@ -851,82 +848,83 @@ export const LandingPage = ({
       </section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          4. HOW IT WORKS SECTION (ECOSYSTEM ARCHITECTURE)
+          4. HOW IT WORKS SECTION
           ────────────────────────────────────────────────────────────────────────── */}
-      <section style={{ padding: '5rem 0 3.5rem' }}>
+      <section style={{ padding: 'clamp(2.5rem, 5vw, 4.25rem) 0 clamp(2rem, 4vw, 3rem)' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 3.5rem' }}>
-            <span className="badge badge-iedc" style={{ marginBottom: '0.75rem' }}>CAMPUS ECOSYSTEM ARCHITECTURE</span>
-            <h2 style={{ fontSize: '2.3rem', fontWeight: 800, color: '#ffffff' }}>
-              How MondayMarket × IEDC Operates
+          <div style={{ textAlign: 'center', maxWidth: '540px', margin: '0 auto clamp(1.75rem, 4vw, 2.75rem)' }}>
+            <span className="badge badge-iedc" style={{ marginBottom: '0.6rem' }}>HOW IT WORKS</span>
+            <h2 style={{ fontSize: 'clamp(1.45rem, 3.2vw, 2.15rem)', fontWeight: 800, color: '#ffffff' }}>
+              How MondayMarket Works
             </h2>
-            <p style={{ color: '#a1a1aa', marginTop: '0.5rem', fontSize: '1.05rem' }}>
-              Engineered for seamless campus pickup, cashless efficiency, and student venture incubation.
+            <p style={{ color: '#a1a1aa', marginTop: '0.4rem', fontSize: 'clamp(0.86rem, 1.3vw, 0.98rem)' }}>
+              Quick pickup for students. Easy order control for stalls.
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '1.75rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: '1.25rem' }}>
             {/* Customer Column */}
             <div
               style={{
                 background: '#121217',
-                borderRadius: '20px',
-                padding: '2.25rem',
+                borderRadius: '18px',
+                padding: 'clamp(1.25rem, 3.5vw, 2rem)',
                 boxShadow: 'var(--shadow-md)',
                 border: '1px solid rgba(255, 255, 255, 0.1)',
                 transition: 'var(--transition)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '1.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
                 <div
                   style={{
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '14px',
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
                     backgroundColor: 'rgba(255, 242, 0, 0.12)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#fff200',
                     border: '1px solid rgba(255, 242, 0, 0.3)',
+                    flexShrink: 0,
                   }}
                 >
-                  <ShoppingBag size={24} />
+                  <ShoppingBag size={20} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#ffffff' }}>For Students & Foodies</h3>
-                  <p style={{ fontSize: '0.85rem', color: '#a1a1aa' }}>Skip the break-time queues and grab lunch fast</p>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ffffff' }}>For Students</h3>
+                  <p style={{ fontSize: '0.8rem', color: '#a1a1aa' }}>Order fast, skip the line</p>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <div style={{ display: 'flex', gap: '0.85rem' }}>
-                  <span style={{ background: '#fff200', color: '#000000', width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 800, flexShrink: 0 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <span style={{ background: '#fff200', color: '#000000', width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.76rem', fontWeight: 800, flexShrink: 0 }}>
                     1
                   </span>
                   <div>
-                    <h4 style={{ fontSize: '0.98rem', fontWeight: 600, color: '#ffffff' }}>Browse Campus Stalls</h4>
-                    <p style={{ fontSize: '0.85rem', color: '#a1a1aa', marginTop: '0.2rem' }}>Check live stock, student venture specials, and real-time prices.</p>
+                    <h4 style={{ fontSize: '0.94rem', fontWeight: 600, color: '#ffffff' }}>Browse Stalls</h4>
+                    <p style={{ fontSize: '0.82rem', color: '#a1a1aa', marginTop: '0.15rem' }}>Check live menus, prices, and stock.</p>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.85rem' }}>
-                  <span style={{ background: '#fff200', color: '#000000', width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 800, flexShrink: 0 }}>
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <span style={{ background: '#fff200', color: '#000000', width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.76rem', fontWeight: 800, flexShrink: 0 }}>
                     2
                   </span>
                   <div>
-                    <h4 style={{ fontSize: '0.98rem', fontWeight: 600, color: '#ffffff' }}>Checkout & Receive QR Pass</h4>
-                    <p style={{ fontSize: '0.85rem', color: '#a1a1aa', marginTop: '0.2rem' }}>Your digital ticket generates instantly with an encrypted QR and 4-digit PIN.</p>
+                    <h4 style={{ fontSize: '0.94rem', fontWeight: 600, color: '#ffffff' }}>Get QR &amp; PIN</h4>
+                    <p style={{ fontSize: '0.82rem', color: '#a1a1aa', marginTop: '0.15rem' }}>Instant pass generated at checkout.</p>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.85rem' }}>
-                  <span style={{ background: '#fff200', color: '#000000', width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 800, flexShrink: 0 }}>
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <span style={{ background: '#fff200', color: '#000000', width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.76rem', fontWeight: 800, flexShrink: 0 }}>
                     3
                   </span>
                   <div>
-                    <h4 style={{ fontSize: '0.98rem', fontWeight: 600, color: '#ffffff' }}>Instant Pickup Verification</h4>
-                    <p style={{ fontSize: '0.85rem', color: '#a1a1aa', marginTop: '0.2rem' }}>Flash your QR code or state your PIN at the stall to collect your order instantly.</p>
+                    <h4 style={{ fontSize: '0.94rem', fontWeight: 600, color: '#ffffff' }}>Quick Pickup</h4>
+                    <p style={{ fontSize: '0.82rem', color: '#a1a1aa', marginTop: '0.15rem' }}>Show your QR or PIN at the stall.</p>
                   </div>
                 </div>
               </div>
@@ -936,63 +934,64 @@ export const LandingPage = ({
             <div
               style={{
                 background: '#121217',
-                borderRadius: '20px',
-                padding: '2.25rem',
+                borderRadius: '18px',
+                padding: 'clamp(1.25rem, 3.5vw, 2rem)',
                 boxShadow: 'var(--shadow-md)',
                 border: '1px solid rgba(255, 242, 0, 0.25)',
                 transition: 'var(--transition)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '1.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
                 <div
                   style={{
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '14px',
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
                     backgroundColor: 'rgba(255, 242, 0, 0.15)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#fff200',
                     border: '1px solid #fff200',
+                    flexShrink: 0,
                   }}
                 >
-                  <Store size={24} />
+                  <Store size={20} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#ffffff' }}>For Student Entrepreneurs</h3>
-                  <p style={{ fontSize: '0.85rem', color: '#a1a1aa' }}>Official incubated ventures on @mondaymart.in</p>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ffffff' }}>For Stall Founders</h3>
+                  <p style={{ fontSize: '0.8rem', color: '#a1a1aa' }}>Sell on @mondaymart.in</p>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <div style={{ display: 'flex', gap: '0.85rem' }}>
-                  <span style={{ background: '#ffffff', color: '#000000', width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 800, flexShrink: 0 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <span style={{ background: '#ffffff', color: '#000000', width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.76rem', fontWeight: 800, flexShrink: 0 }}>
                     1
                   </span>
                   <div>
-                    <h4 style={{ fontSize: '0.98rem', fontWeight: 600, color: '#ffffff' }}>Apply with Student KYC & OTP</h4>
-                    <p style={{ fontSize: '0.85rem', color: '#a1a1aa', marginTop: '0.2rem' }}>Submit venture details, category, and verify your mobile number with OTP.</p>
+                    <h4 style={{ fontSize: '0.94rem', fontWeight: 600, color: '#ffffff' }}>Apply &amp; Verify</h4>
+                    <p style={{ fontSize: '0.82rem', color: '#a1a1aa', marginTop: '0.15rem' }}>Submit stall details and verify via OTP.</p>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.85rem' }}>
-                  <span style={{ background: '#ffffff', color: '#000000', width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 800, flexShrink: 0 }}>
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <span style={{ background: '#ffffff', color: '#000000', width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.76rem', fontWeight: 800, flexShrink: 0 }}>
                     2
                   </span>
                   <div>
-                    <h4 style={{ fontSize: '0.98rem', fontWeight: 600, color: '#ffffff' }}>IEDC Incubation Cell Approval</h4>
-                    <p style={{ fontSize: '0.85rem', color: '#a1a1aa', marginTop: '0.2rem' }}>Our IEDC admin reviews your stall and provisions official verified seller credentials.</p>
+                    <h4 style={{ fontSize: '0.94rem', fontWeight: 600, color: '#ffffff' }}>IEDC Approval</h4>
+                    <p style={{ fontSize: '0.82rem', color: '#a1a1aa', marginTop: '0.15rem' }}>Get your official seller credentials.</p>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.85rem' }}>
-                  <span style={{ background: '#ffffff', color: '#000000', width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 800, flexShrink: 0 }}>
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <span style={{ background: '#ffffff', color: '#000000', width: '24px', height: '24px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.76rem', fontWeight: 800, flexShrink: 0 }}>
                     3
                   </span>
                   <div>
-                    <h4 style={{ fontSize: '0.98rem', fontWeight: 600, color: '#ffffff' }}>Live Orders & Real-time Revenue</h4>
-                    <p style={{ fontSize: '0.85rem', color: '#a1a1aa', marginTop: '0.2rem' }}>Process orders, verify customer PINs in seconds, and track stall sales live.</p>
+                    <h4 style={{ fontSize: '0.94rem', fontWeight: 600, color: '#ffffff' }}>Fulfill Orders</h4>
+                    <p style={{ fontSize: '0.82rem', color: '#a1a1aa', marginTop: '0.15rem' }}>Verify customer PINs and track sales live.</p>
                   </div>
                 </div>
               </div>
@@ -1002,52 +1001,52 @@ export const LandingPage = ({
       </section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          5. SELLER CALLOUT BANNER (LAUNCH VENTURE WITH IEDC)
+          5. SELLER CALLOUT BANNER
           ────────────────────────────────────────────────────────────────────────── */}
-      <section style={{ padding: '3.5rem 0 1rem' }}>
+      <section style={{ padding: 'clamp(1.75rem, 4vw, 3rem) 0 1rem' }}>
         <div className="container">
           <div
             style={{
               background: 'linear-gradient(135deg, #111116 0%, #000000 100%)',
-              borderRadius: '24px',
-              padding: 'clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 2.5rem)',
+              borderRadius: '20px',
+              padding: 'clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 2.5rem)',
               color: '#ffffff',
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '2.5rem',
+              gap: '1.5rem',
               boxShadow: '0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(255, 242, 0, 0.12)',
               border: '1px solid rgba(255, 242, 0, 0.4)',
             }}
           >
-            <div style={{ maxWidth: '640px' }}>
-              <span className="badge badge-iedc" style={{ marginBottom: '1rem' }}>
-                FOR STUDENT FOUNDERS & MERCHANTS
+            <div style={{ maxWidth: '560px' }}>
+              <span className="badge badge-iedc" style={{ marginBottom: '0.75rem' }}>
+                FOR STUDENT FOUNDERS
               </span>
-              <h2 style={{ fontSize: '2.2rem', fontWeight: 800, color: '#ffffff', marginBottom: '0.85rem' }}>
-                Launch Your Campus Venture with IEDC
+              <h2 style={{ fontSize: 'clamp(1.35rem, 3vw, 2rem)', fontWeight: 800, color: '#ffffff', marginBottom: '0.6rem' }}>
+                Launch Your Campus Stall
               </h2>
-              <p style={{ color: '#a1a1aa', fontSize: '1.05rem', lineHeight: 1.65 }}>
-                Register your stall, verify student credentials via instant SMS OTP, and receive an official verified <strong>@mondaymart.in</strong> seller account with full real-time order dashboard and PIN pickup controls.
+              <p style={{ color: '#a1a1aa', fontSize: 'clamp(0.88rem, 1.3vw, 1rem)', lineHeight: 1.55 }}>
+                Apply in minutes, get IEDC approval, and manage live orders with PIN verification.
               </p>
             </div>
 
-            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               {currentUser?.role === 'seller' ? (
                 <button
                   onClick={onSwitchToSeller}
                   className="btn btn-primary btn-lg"
                   style={{ gap: '0.5rem', boxShadow: '0 0 25px rgba(255, 242, 0, 0.45)', fontWeight: 800 }}
                 >
-                  <Store size={22} />
-                  <span>Go to {currentUser.storeName || 'My Stall'} Dashboard</span>
+                  <Store size={20} />
+                  <span>Go to {currentUser.storeName || 'My Stall'}</span>
                 </button>
               ) : (
                 <>
                   <button onClick={onOpenSellerRegister} className="btn btn-primary btn-lg">
-                    <Rocket size={20} />
-                    <span>Register Your Venture</span>
+                    <Rocket size={18} />
+                    <span>Register Venture</span>
                   </button>
                   <button onClick={onOpenLogin} className="btn btn-secondary btn-lg" style={{ background: '#181822', color: '#fff', borderColor: 'rgba(255, 255, 255, 0.2)' }}>
                     <span>Seller Login</span>

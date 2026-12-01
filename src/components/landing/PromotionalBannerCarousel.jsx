@@ -97,7 +97,7 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
     <div
       style={{
         position: 'relative',
-        marginBottom: '2.5rem',
+        marginBottom: '1.75rem',
       }}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -124,7 +124,7 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
             }}
           >
             <Shield size={14} color="#fff200" />
-            <span>Admin: Manage Brochures / Posters ({banners.length})</span>
+            <span>Manage Brochures ({banners.length})</span>
           </button>
         </div>
       )}
@@ -136,9 +136,9 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
         onTouchEnd={handleTouchEnd}
         style={{
           position: 'relative',
-          borderRadius: '24px',
+          borderRadius: '20px',
           overflow: 'hidden',
-          minHeight: '340px',
+          minHeight: 'clamp(240px, 38vw, 330px)',
           boxShadow: '0 20px 45px rgba(0, 0, 0, 0.75), 0 0 30px rgba(255, 242, 0, 0.12)',
           border: '1px solid rgba(255, 242, 0, 0.3)',
           display: 'flex',
@@ -164,7 +164,7 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(90deg, rgba(9, 9, 11, 0.95) 0%, rgba(9, 9, 11, 0.82) 50%, rgba(9, 9, 11, 0.35) 100%)',
+            background: 'linear-gradient(90deg, rgba(9, 9, 11, 0.94) 0%, rgba(9, 9, 11, 0.84) 55%, rgba(9, 9, 11, 0.5) 100%)',
           }}
         />
 
@@ -182,43 +182,45 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           }}
         />
 
-        {/* Content Box (Informational brochure layout, not for selling) */}
+        {/* Content Box */}
         <div
+          className="carousel-content-box"
           style={{
             position: 'relative',
             zIndex: 10,
-            padding: '2.5rem 3rem',
-            maxWidth: '650px',
+            padding: 'clamp(1.25rem, 4vw, 2.5rem) clamp(1.25rem, 5vw, 4.25rem) 3.75rem',
+            maxWidth: '640px',
+            width: '100%',
             display: 'flex',
             flexDirection: 'column',
-            gap: '1rem',
+            gap: '0.65rem',
           }}
         >
           {/* Badge & Slide counter */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <span
               className="badge"
               style={{
                 backgroundColor: 'rgba(255, 242, 0, 0.2)',
                 color: '#fff200',
                 border: '1px solid #fff200',
-                padding: '0.4rem 0.9rem',
-                fontSize: '0.78rem',
+                padding: '0.3rem 0.7rem',
+                fontSize: '0.7rem',
                 fontWeight: 800,
-                letterSpacing: '0.06em',
-                boxShadow: '0 0 14px rgba(255, 242, 0, 0.3)',
+                letterSpacing: '0.05em',
+                boxShadow: '0 0 14px rgba(255, 242, 0, 0.25)',
               }}
             >
-              <Tag size={13} />
+              <Tag size={12} />
               {currentBanner.badge || 'CAMPUS NOTICE'}
             </span>
 
             <span
               style={{
-                fontSize: '0.78rem',
+                fontSize: '0.72rem',
                 color: '#d4d4d8',
                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                padding: '0.3rem 0.65rem',
+                padding: '0.22rem 0.55rem',
                 borderRadius: '9999px',
                 fontWeight: 600,
               }}
@@ -230,7 +232,7 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           {/* Title */}
           <h2
             style={{
-              fontSize: 'clamp(1.6rem, 3.4vw, 2.6rem)',
+              fontSize: 'clamp(1.25rem, 3vw, 2.25rem)',
               lineHeight: 1.18,
               fontWeight: 800,
               color: '#ffffff',
@@ -242,58 +244,60 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           </h2>
 
           {/* Tagline / Notice Description */}
-          <p
-            style={{
-              fontSize: 'clamp(0.95rem, 1.3vw, 1.1rem)',
-              color: '#e4e4e7',
-              lineHeight: 1.55,
-              maxWidth: '520px',
-            }}
-          >
-            {currentBanner.tagline}
-          </p>
+          {currentBanner.tagline && (
+            <p
+              style={{
+                fontSize: 'clamp(0.84rem, 1.3vw, 1rem)',
+                color: '#e4e4e7',
+                lineHeight: 1.45,
+                maxWidth: '480px',
+              }}
+            >
+              {currentBanner.tagline}
+            </p>
+          )}
 
-          {/* Informational Event / Schedule Indicator (No selling button) */}
-          <div style={{ marginTop: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          {/* Event Schedule Pill */}
+          <div style={{ marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.45rem 1rem',
-                borderRadius: '10px',
+                gap: '0.4rem',
+                padding: '0.35rem 0.75rem',
+                borderRadius: '8px',
                 backgroundColor: 'rgba(255, 242, 0, 0.12)',
                 border: '1px solid rgba(255, 242, 0, 0.35)',
                 color: '#fff200',
-                fontSize: '0.82rem',
+                fontSize: '0.75rem',
                 fontWeight: 700,
               }}
             >
-              <Calendar size={15} />
-              <span>Official Monday Campus Exhibition</span>
+              <Calendar size={13} />
+              <span>Monday Campus Expo</span>
             </div>
           </div>
         </div>
 
-        {/* Left Arrow Button */}
+        {/* Left Arrow Button (Desktop) */}
         {totalBanners > 1 && (
           <button
             onClick={handlePrev}
+            className="hide-mobile"
             aria-label="Previous Brochure"
             style={{
               position: 'absolute',
-              left: '16px',
+              left: '14px',
               top: '50%',
               transform: 'translateY(-50%)',
               zIndex: 20,
-              width: '44px',
-              height: '44px',
+              width: '40px',
+              height: '40px',
               borderRadius: '50%',
               backgroundColor: 'rgba(18, 18, 23, 0.75)',
               backdropFilter: 'blur(10px)',
               border: '1px solid rgba(255, 242, 0, 0.4)',
               color: '#fff200',
-              display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
@@ -311,29 +315,29 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
               e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
             }}
           >
-            <ChevronLeft size={24} />
+            <ChevronLeft size={20} />
           </button>
         )}
 
-        {/* Right Arrow Button */}
+        {/* Right Arrow Button (Desktop) */}
         {totalBanners > 1 && (
           <button
             onClick={handleNext}
+            className="hide-mobile"
             aria-label="Next Brochure"
             style={{
               position: 'absolute',
-              right: '16px',
+              right: '14px',
               top: '50%',
               transform: 'translateY(-50%)',
               zIndex: 20,
-              width: '44px',
-              height: '44px',
+              width: '40px',
+              height: '40px',
               borderRadius: '50%',
               backgroundColor: 'rgba(18, 18, 23, 0.75)',
               backdropFilter: 'blur(10px)',
               border: '1px solid rgba(255, 242, 0, 0.4)',
               color: '#fff200',
-              display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
@@ -351,37 +355,53 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
               e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
             }}
           >
-            <ChevronRight size={24} />
+            <ChevronRight size={20} />
           </button>
         )}
 
-        {/* Bottom Pagination Dots */}
+        {/* Bottom Pagination Bar (with compact mobile arrows + dots) */}
         {totalBanners > 1 && (
           <div
             style={{
               position: 'absolute',
-              bottom: '16px',
+              bottom: '12px',
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 20,
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              backgroundColor: 'rgba(9, 9, 11, 0.7)',
-              padding: '6px 14px',
+              backgroundColor: 'rgba(9, 9, 11, 0.78)',
+              padding: '5px 12px',
               borderRadius: '9999px',
               backdropFilter: 'blur(8px)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
             }}
           >
+            <button
+              onClick={handlePrev}
+              className="show-mobile"
+              aria-label="Previous Slide"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#fff200',
+                padding: 0,
+                cursor: 'pointer',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronLeft size={16} />
+            </button>
+
             {banners.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrentIndex(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
                 style={{
-                  width: idx === currentIndex ? '24px' : '8px',
-                  height: '8px',
+                  width: idx === currentIndex ? '20px' : '7px',
+                  height: '7px',
                   borderRadius: '9999px',
                   backgroundColor: idx === currentIndex ? '#fff200' : 'rgba(255, 255, 255, 0.3)',
                   border: 'none',
@@ -392,23 +412,24 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
                 }}
               />
             ))}
+
+            <button
+              onClick={handleNext}
+              className="show-mobile"
+              aria-label="Next Slide"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#fff200',
+                padding: 0,
+                cursor: 'pointer',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronRight size={16} />
+            </button>
           </div>
         )}
-      </div>
-
-      {/* Swipe Tip for Touch Devices */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          gap: '0.4rem',
-          marginTop: '0.65rem',
-          fontSize: '0.78rem',
-          color: '#71717a',
-        }}
-      >
-        <span>👈 Swipe or click arrows to browse campus brochures & notices 👉</span>
       </div>
     </div>
   );
