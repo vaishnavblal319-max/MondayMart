@@ -9,6 +9,7 @@ import { CustomerRegisterModal } from './components/landing/CustomerRegisterModa
 import { SellerRegisterModal } from './components/seller-onboarding/SellerRegisterModal';
 import { OtpVerificationModal } from './components/seller-onboarding/OtpVerificationModal';
 import { AdminApprovalModal } from './components/admin/AdminApprovalModal';
+import { AdminApprovalPage } from './components/admin/AdminApprovalPage';
 import { AdminPostersModal } from './components/admin/AdminPostersModal';
 import { CustomerDashboard } from './components/customer/CustomerDashboard';
 import { CartDrawer } from './components/customer/CartDrawer';
@@ -93,7 +94,7 @@ const MainApp = () => {
   // Only allow admins to open the approval console
   const handleOpenAdminApproval = () => {
     if (currentUser?.role === 'admin') {
-      setIsAdminApprovalOpen(true);
+      setCurrentView('admin');
     } else {
       showToast('Admin access only. Please log in as admin.', 'error');
     }
@@ -160,6 +161,13 @@ const MainApp = () => {
           <SellerDashboard
             onSwitchToCustomer={() => setCurrentView('customer')}
             onSwitchToLanding={() => setCurrentView('landing')}
+          />
+        )}
+
+        {currentView === 'admin' && (
+          <AdminApprovalPage
+            onSwitchToSeller={() => setCurrentView('seller')}
+            onSwitchToCustomer={() => setCurrentView('customer')}
           />
         )}
       </main>

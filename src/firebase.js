@@ -31,8 +31,11 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Initialize Analytics (only in browser environments)
-export const analytics = getAnalytics(app);
+// Initialize Analytics (only in browser environments with measurementId)
+export const analytics =
+  typeof window !== 'undefined' && firebaseConfig.measurementId
+    ? getAnalytics(app)
+    : null;
 
 // Initialize Cloud Firestore (NOT Realtime Database — this project uses Firestore)
 export const db = getFirestore(app);

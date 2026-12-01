@@ -31,24 +31,12 @@ export const LoginModal = ({ isOpen, onClose, onOpenCustomerRegister, onOpenSell
     const result = await login(cleanEmail, cleanPass);
     setLoading(false);
 
-    if (!password.trim()) {
-      setError('Please enter your password');
-      return;
-    }
-
-    const result = login(email, password);
     if (result.success) {
       onSuccessLogin(result.role);
       onClose();
     } else {
       setError(result.error || 'Unable to log in. Please check your credentials.');
     }
-  };
-
-  const handleQuickFill = (demoEmail) => {
-    setEmail(demoEmail);
-    setPassword('');
-    setError('');
   };
 
   return (
@@ -86,7 +74,7 @@ export const LoginModal = ({ isOpen, onClose, onOpenCustomerRegister, onOpenSell
                 fontWeight: 600,
               }}
             >
-              <AlertCircle size={16} flexShrink={0} />
+              <AlertCircle size={16} style={{ flexShrink: 0 }} />
               <span>{error}</span>
             </div>
           )}
@@ -173,42 +161,6 @@ export const LoginModal = ({ isOpen, onClose, onOpenCustomerRegister, onOpenSell
               </>
             )}
           </button>
-
-          {/* Quick Demo Pre-fills */}
-          <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#a1a1aa', marginBottom: '0.6rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              ⚡ Instant Demo Credentials:
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('demo@student.com')}
-                className="btn btn-secondary btn-sm"
-                style={{ fontSize: '0.75rem', padding: '0.45rem 0.25rem', gap: '0.3rem' }}
-              >
-                <User size={13} color="#06b6d4" />
-                <span>Customer</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('freshbakes@mondaymart.in')}
-                className="btn btn-secondary btn-sm"
-                style={{ fontSize: '0.75rem', padding: '0.45rem 0.25rem', gap: '0.3rem' }}
-              >
-                <Store size={13} color="#fff200" />
-                <span>Seller</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('admin@mondaymart.in')}
-                className="btn btn-secondary btn-sm"
-                style={{ fontSize: '0.75rem', padding: '0.45rem 0.25rem', gap: '0.3rem' }}
-              >
-                <ShieldCheck size={13} color="#34d399" />
-                <span>Admin</span>
-              </button>
-            </div>
-          </div>
         </form>
 
         <div className="modal-footer" style={{ justifyContent: 'center', fontSize: '0.85rem', color: '#a1a1aa', backgroundColor: '#0d0d12' }}>

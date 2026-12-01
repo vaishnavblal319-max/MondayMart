@@ -1,13 +1,20 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { generateOrderId, generateRandomPin } from '../utils/helpers';
-import { initialProducts } from '../data/initialProducts';
 import { initialBanners } from '../data/initialBanners';
+import {
+  db,
+  productsCol,
+  ordersCol,
+  doc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  orderBy,
+} from '../firebase';
 
 const MarketContext = createContext();
-
-// Data version — bump this whenever the seed data changes so old
-// localStorage is automatically wiped and reseeded.
-const DATA_VERSION = 'v6-fff200-announcement-posters';
 
 function loadFromStorage(key, fallback) {
   try {
@@ -18,26 +25,11 @@ function loadFromStorage(key, fallback) {
   }
 }
 
-function initStorage() {
-  const storedVersion = localStorage.getItem('mm_data_version');
-  if (storedVersion !== DATA_VERSION) {
-    // Wipe every key so stale dummy data is removed
-    ['mm_products', 'mm_orders', 'mm_cart', 'mm_banners'].forEach((k) =>
-      localStorage.removeItem(k)
-    );
-    localStorage.setItem('mm_data_version', DATA_VERSION);
-  }
-}
-
 export const MarketProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [orders, setOrders]     = useState([]);
-  const [cart, setCart]         = useState(() => {
-    try {
-      const raw = localStorage.getItem('mm_cart');
-      return raw ? JSON.parse(raw) : {};
-    } catch { return {}; }
-  });
+  const [banners, setBanners]   = useState(() => loadFromStorage('mm_banners', initialBanners));
+  const [cart, setCart]         = useState(() => loadFromStorage('mm_cart', {}));
 
   // ─── Real-time Firestore listeners ───────────────────────────────────────────
   useEffect(() => {
@@ -47,18 +39,23 @@ export const MarketProvider = ({ children }) => {
       (err) => console.warn('Products listener:', err)
     );
 
-  const [products, setProducts] = useState(() => loadFromStorage('mm_products', initialProducts));
-  const [banners, setBanners]   = useState(() => loadFromStorage('mm_banners', initialBanners));
-  const [orders, setOrders]     = useState(() => loadFromStorage('mm_orders', []));
-  const [cart, setCart]         = useState(() => loadFromStorage('mm_cart', {}));
+    const unsubOrders = onSnapshot(
+      query(ordersCol(), orderBy('createdAt', 'desc')),
+      (snap) => setOrders(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (err) => console.warn('Orders listener:', err)
+    );
 
-  // Persist to localStorage whenever state changes
-  useEffect(() => { localStorage.setItem('mm_products', JSON.stringify(products)); }, [products]);
-  useEffect(() => { localStorage.setItem('mm_banners',  JSON.stringify(banners));  }, [banners]);
-  useEffect(() => { localStorage.setItem('mm_orders',   JSON.stringify(orders));   }, [orders]);
-  useEffect(() => { localStorage.setItem('mm_cart',     JSON.stringify(cart));     }, [cart]);
+    return () => {
+      unsubProducts();
+      unsubOrders();
+    };
+  }, []);
 
-  // ─── Banners (Admin Managed) ─────────────────────────────────────────────
+  // ─── Cart & Banners stay client-side ─────────────────────────────────────────
+  useEffect(() => { localStorage.setItem('mm_banners', JSON.stringify(banners)); }, [banners]);
+  useEffect(() => { localStorage.setItem('mm_cart',    JSON.stringify(cart));    }, [cart]);
+
+  // ─── Banners (Admin Managed) ─────────────────────────────────────────────────
 
   const addBanner = (bannerData) => {
     const id = `banner-${Date.now()}`;

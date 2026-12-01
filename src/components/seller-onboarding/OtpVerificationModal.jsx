@@ -147,7 +147,7 @@ export const OtpVerificationModal = ({
     await sendCode(code);
   };
 
-  const handleVerifyOtp = (e) => {
+  const handleVerifyOtp = async (e) => {
     if (e) e.preventDefault();
     setError('');
 
@@ -172,7 +172,7 @@ export const OtpVerificationModal = ({
 
     setIsSubmitting(true);
     try {
-      submitSellerApplication(sellerData || {});
+      await submitSellerApplication(sellerData || {});
       setIsSubmitted(true);
       if (onApplicationSubmitted) {
         onApplicationSubmitted();

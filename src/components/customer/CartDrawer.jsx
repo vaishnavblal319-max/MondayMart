@@ -44,11 +44,11 @@ export const CartDrawer = ({ isOpen, onClose, onOrderPlaced }) => {
   const delivery = subtotal > 499 || subtotal === 0 ? 0 : 35;
   const grandTotal = subtotal + taxes + packaging + delivery;
 
-  const handleCheckout = (e) => {
+  const handleCheckout = async (e) => {
     e.preventDefault();
     if (cartItems.length === 0) return;
 
-    const order = placeOrder({
+    const order = await placeOrder({
       customer: {
         id: currentUser?.id || 'guest',
         name: customerName,

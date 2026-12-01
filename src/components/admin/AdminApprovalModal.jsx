@@ -83,7 +83,7 @@ export const AdminApprovalModal = ({ isOpen, onClose, onSwitchToSeller }) => {
   };
 
   const handleApprove = async (requestId) => {
-    const result = approveSeller(requestId);
+    const result = await approveSeller(requestId);
     if (result && result.success) {
       setApprovalResult(result);
       await dispatchApprovalEmail(result.sellerUser, result.sellerEmail, result.tempPassword);
@@ -121,10 +121,12 @@ export const AdminApprovalModal = ({ isOpen, onClose, onSwitchToSeller }) => {
     }
   };
 
-  const handleDirectLogin = (email, password) => {
-    login(email, password);
-    onSwitchToSeller();
-    onClose();
+  const handleDirectLogin = async (email, password) => {
+    const result = await login(email, password);
+    if (result && result.success) {
+      onSwitchToSeller();
+      onClose();
+    }
   };
 
   return (
