@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ShieldCheck, CheckCircle2, RotateCw, Smartphone, Mail, AlertCircle, KeyRound } from 'lucide-react';
+import { X, ShieldCheck, CheckCircle2, RotateCw, Smartphone, Mail, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { sendOtpEmail } from '../../utils/emailService';
 
@@ -18,13 +18,12 @@ export const OtpVerificationModal = ({
   const [currentCode, setCurrentCode] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
-  const [emailConfigured, setEmailConfigured] = useState(true);
   const [sendErrorDetail, setSendErrorDetail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const inputRefs = useRef([]);
   const hasInitializedRef = useRef(false);
-  const validCodesRef = useRef(new Set(['111111']));
+  const validCodesRef = useRef(new Set());
 
   const generateOtp = () => Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -43,10 +42,8 @@ export const OtpVerificationModal = ({
 
       if (result.success) {
         setEmailSent(true);
-        setEmailConfigured(true);
         setSendErrorDetail('');
       } else if (result.error === 'email_not_configured') {
-        setEmailConfigured(false);
         setEmailSent(false);
       } else {
         // Transient error from EmailJS (e.g. Gmail rate limit or auth)
@@ -162,8 +159,8 @@ export const OtpVerificationModal = ({
       return;
     }
 
-    // Accept currently active generated code, any code generated during this session, or fallback '111111'
-    const isCodeValid = validCodesRef.current.has(entered) || entered === currentCode || entered === '111111';
+    // Accept currently active generated code or any code generated during this session
+    const isCodeValid = validCodesRef.current.has(entered) || entered === currentCode;
 
     if (!isCodeValid) {
       setError('Incorrect OTP. Please check the code in your email and try again.');
@@ -183,13 +180,6 @@ export const OtpVerificationModal = ({
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleAutofill = () => {
-    const codeToUse = currentCode || '111111';
-    const digits = codeToUse.split('');
-    setOtp(digits);
-    setError('');
   };
 
   const targetEmail = sellerData?.personalEmail || sellerData?.email || '';
@@ -246,8 +236,8 @@ export const OtpVerificationModal = ({
                   <span>EmailJS Status:</span>
                 </div>
                 <div>{sendErrorDetail}</div>
-                <div style={{ marginTop: '0.35rem', color: '#fff200', fontSize: '0.78rem' }}>
-                  Tip: You can use fallback code <strong>{currentCode || '111111'}</strong> to verify now.
+                <div style={{ marginTop: '0.35rem', color: '#a1a1aa', fontSize: '0.78rem' }}>
+                  Please verify your email address or click Resend OTP once the timer expires.
                 </div>
               </div>
             )}
@@ -260,7 +250,7 @@ export const OtpVerificationModal = ({
             )}
 
             {/* 6 Digit Inputs */}
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.65rem', marginBottom: '1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.65rem', marginBottom: '1.5rem' }}>
               {otp.map((digit, idx) => (
                 <input
                   key={idx}
@@ -282,29 +272,6 @@ export const OtpVerificationModal = ({
                   autoFocus={idx === 0}
                 />
               ))}
-            </div>
-
-            {/* Quick Demo Autofill Hint */}
-            <div style={{ marginBottom: '1.25rem' }}>
-              <button
-                type="button"
-                onClick={handleAutofill}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#fff200',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  opacity: 0.85,
-                }}
-              >
-                <KeyRound size={13} />
-                <span>Autofill code ({currentCode})</span>
-              </button>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', fontSize: '0.85rem' }}>

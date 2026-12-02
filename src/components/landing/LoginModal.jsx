@@ -49,7 +49,7 @@ export const LoginModal = ({ isOpen, onClose, onOpenCustomerRegister, onOpenSell
             </div>
             <div>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#ffffff', fontFamily: 'var(--font-heading)' }}>Sign In to MondayMarket</h3>
-              <p style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>Smart portal login for students, stalls & IEDC admins</p>
+              <p style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>Sign in with your account credentials</p>
             </div>
           </div>
           <button onClick={onClose} className="btn btn-ghost" style={{ padding: '0.35rem', color: '#a1a1aa' }}>
@@ -79,38 +79,6 @@ export const LoginModal = ({ isOpen, onClose, onOpenCustomerRegister, onOpenSell
             </div>
           )}
 
-          {/* Smart routing info card */}
-          <div
-            style={{
-              backgroundColor: '#181824',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '12px',
-              padding: '0.85rem 1.1rem',
-              marginBottom: '1.25rem',
-              fontSize: '0.82rem',
-              color: '#d4d4d8',
-              lineHeight: 1.5,
-            }}
-          >
-            <div style={{ fontWeight: 700, color: '#fff200', marginBottom: '0.3rem', fontFamily: 'var(--font-heading)' }}>
-              ⚡ Smart Role Detection:
-            </div>
-            <ul style={{ paddingLeft: '1.2rem', margin: 0, color: '#a1a1aa' }}>
-              <li>
-                <strong style={{ color: '#ffffff' }}>Admin 1:</strong> <code>admin@mondaymart.in</code> (Pass: <code>Admin123</code>)
-              </li>
-              <li>
-                <strong style={{ color: '#ffffff' }}>Admin 2:</strong> <code>iedc@mondaymart.in</code> (Pass: <code>iedc123</code>)
-              </li>
-              <li>
-                <strong style={{ color: '#ffffff' }}>Sellers:</strong> Log in with your approved <code>@mondaymart.in</code> email & assigned password.
-              </li>
-              <li>
-                <strong style={{ color: '#ffffff' }}>Customers:</strong> Log in with your registered email and password.
-              </li>
-            </ul>
-          </div>
-
           <div className="form-group">
             <label className="form-label">Email Address</label>
             <div style={{ position: 'relative' }}>
@@ -119,7 +87,7 @@ export const LoginModal = ({ isOpen, onClose, onOpenCustomerRegister, onOpenSell
                 type="email"
                 className="form-input"
                 style={{ paddingLeft: '2.5rem' }}
-                placeholder="name@gmail.com or store@mondaymart.in"
+                placeholder="Enter your email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required

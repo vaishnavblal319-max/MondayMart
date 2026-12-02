@@ -14,6 +14,8 @@
  *   (Optional dedicated templates):
  *   VITE_EMAILJS_ORDER_TEMPLATE_ID=your_order_template_id
  *   VITE_EMAILJS_APPROVAL_TEMPLATE_ID=your_approval_template_id
+ *   VITE_EMAILJS_ADMIN_TEMPLATE_ID=your_admin_alert_template_id
+ *   VITE_ADMIN_NOTIFICATION_EMAIL=admin@example.com
  */
 
 const EMAILJS_PUBLIC_KEY         = import.meta.env.VITE_EMAILJS_PUBLIC_KEY         || 'YOUR_PUBLIC_KEY';
@@ -21,6 +23,8 @@ const EMAILJS_SERVICE_ID         = import.meta.env.VITE_EMAILJS_SERVICE_ID      
 const EMAILJS_TEMPLATE_ID        = import.meta.env.VITE_EMAILJS_TEMPLATE_ID        || 'YOUR_TEMPLATE_ID';
 const EMAILJS_ORDER_TEMPLATE_ID   = import.meta.env.VITE_EMAILJS_ORDER_TEMPLATE_ID   || EMAILJS_TEMPLATE_ID;
 const EMAILJS_APPROVAL_TEMPLATE_ID= import.meta.env.VITE_EMAILJS_APPROVAL_TEMPLATE_ID|| EMAILJS_TEMPLATE_ID;
+const EMAILJS_ADMIN_TEMPLATE_ID   = import.meta.env.VITE_EMAILJS_ADMIN_TEMPLATE_ID   || '';
+export const DEFAULT_ADMIN_NOTIFICATION_EMAIL = import.meta.env.VITE_ADMIN_NOTIFICATION_EMAIL || '';
 
 let _initialized = false;
 
@@ -39,6 +43,10 @@ export const isEmailConfigured = () => {
     EMAILJS_SERVICE_ID  !== 'YOUR_SERVICE_ID' &&
     EMAILJS_TEMPLATE_ID !== 'YOUR_TEMPLATE_ID'
   );
+};
+
+export const isAdminEmailTemplateConfigured = () => {
+  return isEmailConfigured() && Boolean(EMAILJS_ADMIN_TEMPLATE_ID.trim());
 };
 
 /**
@@ -154,6 +162,59 @@ export async function sendVentureApprovalEmail({
     return { success: true };
   } catch (err) {
     console.error('[EmailJS] Failed to send Venture Approval email:', err);
+    return { success: false, error: err?.text || err?.message || 'Unknown error' };
+  }
+}
+
+/**
+ * 4. Notifies the IEDC admin via email when a new student venture applies for approval.
+ * Requires VITE_EMAILJS_ADMIN_TEMPLATE_ID and a target admin email address.
+ */
+export async function sendAdminApplicationEmail({
+  toEmail,
+  storeName,
+  ownerName,
+  personalEmail,
+  phone,
+  category,
+  address,
+  submittedAt,
+}) {
+  const cleanRecipient = (toEmail || '').trim();
+  if (!cleanRecipient) {
+    return { success: false, error: 'admin_email_not_configured' };
+  }
+  if (!isAdminEmailTemplateConfigured()) {
+    return { success: false, error: 'admin_template_not_configured' };
+  }
+
+  try {
+    const emailjs = await getEmailJS();
+    const originUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_ADMIN_TEMPLATE_ID, {
+      to_email:        cleanRecipient,
+      email:           cleanRecipient,
+      recipient:       cleanRecipient,
+      to_name:         'IEDC Admin',
+      store_name:      storeName,
+      stall_name:      storeName,
+      shop_name:       storeName,
+      owner_name:      ownerName,
+      founder_name:    ownerName,
+      applicant_name:  ownerName,
+      applicant_email: personalEmail,
+      personal_email:  personalEmail,
+      phone:           phone || '',
+      category:        category || 'General',
+      address:         address || 'Campus Stall',
+      submitted_at:    submittedAt || new Date().toISOString(),
+      admin_url:       originUrl,
+      login_url:       originUrl,
+      message:         `New venture application from ${ownerName} (${storeName}) is awaiting your IEDC approval.`,
+    });
+    return { success: true };
+  } catch (err) {
+    console.error('[EmailJS] Failed to send Admin Application Alert email:', err);
     return { success: false, error: err?.text || err?.message || 'Unknown error' };
   }
 }

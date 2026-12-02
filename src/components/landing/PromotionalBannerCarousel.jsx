@@ -97,7 +97,7 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
     <div
       style={{
         position: 'relative',
-        marginBottom: '1.75rem',
+        marginBottom: '0.5rem',
       }}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -108,14 +108,14 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
-            marginBottom: '0.65rem',
+            marginBottom: '0.85rem',
           }}
         >
           <button
             onClick={onOpenAdminPosters}
             className="btn btn-outline-neon btn-sm"
             style={{
-              padding: '0.35rem 0.85rem',
+              padding: '0.4rem 0.95rem',
               fontSize: '0.8rem',
               borderRadius: '9999px',
               backgroundColor: 'rgba(18, 18, 23, 0.85)',
@@ -136,11 +136,11 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
         onTouchEnd={handleTouchEnd}
         style={{
           position: 'relative',
-          borderRadius: '20px',
+          borderRadius: '24px',
           overflow: 'hidden',
-          minHeight: 'clamp(240px, 38vw, 330px)',
-          boxShadow: '0 20px 45px rgba(0, 0, 0, 0.75), 0 0 30px rgba(255, 242, 0, 0.12)',
-          border: '1px solid rgba(255, 242, 0, 0.3)',
+          minHeight: 'clamp(265px, 38vw, 355px)',
+          boxShadow: '0 24px 55px rgba(0, 0, 0, 0.8), 0 0 36px rgba(255, 242, 0, 0.1)',
+          border: '1px solid rgba(255, 242, 0, 0.25)',
           display: 'flex',
           alignItems: 'center',
           userSelect: 'none',
@@ -164,7 +164,7 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(90deg, rgba(9, 9, 11, 0.94) 0%, rgba(9, 9, 11, 0.84) 55%, rgba(9, 9, 11, 0.5) 100%)',
+            background: 'linear-gradient(100deg, rgba(9, 9, 11, 0.95) 0%, rgba(9, 9, 11, 0.84) 52%, rgba(9, 9, 11, 0.42) 100%)',
           }}
         />
 
@@ -177,7 +177,7 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
             width: '400px',
             height: '400px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(255, 242, 0, 0.15) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(255, 242, 0, 0.16) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -188,27 +188,27 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           style={{
             position: 'relative',
             zIndex: 10,
-            padding: 'clamp(1.25rem, 4vw, 2.5rem) clamp(1.25rem, 5vw, 4.25rem) 3.75rem',
-            maxWidth: '640px',
+            padding: 'clamp(1.5rem, 4.5vw, 3rem) clamp(1.35rem, 5vw, 4.5rem) 4.25rem',
+            maxWidth: '650px',
             width: '100%',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.65rem',
+            gap: '0.85rem',
           }}
         >
           {/* Badge & Slide counter */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
             <span
               className="badge"
               style={{
-                backgroundColor: 'rgba(255, 242, 0, 0.2)',
+                backgroundColor: 'rgba(255, 242, 0, 0.16)',
                 color: '#fff200',
-                border: '1px solid #fff200',
-                padding: '0.3rem 0.7rem',
+                border: '1px solid rgba(255, 242, 0, 0.55)',
+                padding: '0.32rem 0.78rem',
                 fontSize: '0.7rem',
                 fontWeight: 800,
                 letterSpacing: '0.05em',
-                boxShadow: '0 0 14px rgba(255, 242, 0, 0.25)',
+                boxShadow: '0 0 14px rgba(255, 242, 0, 0.2)',
               }}
             >
               <Tag size={12} />
@@ -218,9 +218,9 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
             <span
               style={{
                 fontSize: '0.72rem',
-                color: '#d4d4d8',
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                padding: '0.22rem 0.55rem',
+                color: '#e4e4e7',
+                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                padding: '0.24rem 0.6rem',
                 borderRadius: '9999px',
                 fontWeight: 600,
               }}
@@ -232,12 +232,12 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           {/* Title */}
           <h2
             style={{
-              fontSize: 'clamp(1.25rem, 3vw, 2.25rem)',
-              lineHeight: 1.18,
+              fontSize: 'clamp(1.3rem, 3vw, 2.3rem)',
+              lineHeight: 1.2,
               fontWeight: 800,
               color: '#ffffff',
               fontFamily: 'var(--font-heading)',
-              textShadow: '0 2px 10px rgba(0, 0, 0, 0.7)',
+              textShadow: '0 2px 12px rgba(0, 0, 0, 0.7)',
             }}
           >
             {currentBanner.title}
@@ -247,10 +247,10 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           {currentBanner.tagline && (
             <p
               style={{
-                fontSize: 'clamp(0.84rem, 1.3vw, 1rem)',
-                color: '#e4e4e7',
-                lineHeight: 1.45,
-                maxWidth: '480px',
+                fontSize: 'clamp(0.86rem, 1.3vw, 1rem)',
+                color: '#d4d4d8',
+                lineHeight: 1.5,
+                maxWidth: '470px',
               }}
             >
               {currentBanner.tagline}
@@ -258,19 +258,20 @@ export const PromotionalBannerCarousel = ({ onOpenAdminPosters }) => {
           )}
 
           {/* Event Schedule Pill */}
-          <div style={{ marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <div style={{ marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.35rem 0.75rem',
-                borderRadius: '8px',
-                backgroundColor: 'rgba(255, 242, 0, 0.12)',
-                border: '1px solid rgba(255, 242, 0, 0.35)',
+                gap: '0.45rem',
+                padding: '0.4rem 0.85rem',
+                borderRadius: '10px',
+                backgroundColor: 'rgba(255, 242, 0, 0.1)',
+                border: '1px solid rgba(255, 242, 0, 0.3)',
                 color: '#fff200',
                 fontSize: '0.75rem',
                 fontWeight: 700,
+                backdropFilter: 'blur(6px)',
               }}
             >
               <Calendar size={13} />

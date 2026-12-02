@@ -1,21 +1,35 @@
-import React, { useState } from 'react';
-import { X, Plus, Package } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { X, Plus, Package, AlertCircle, Upload, Loader2 } from 'lucide-react';
 import { useMarket } from '../../context/MarketContext';
 import { useAuth } from '../../context/AuthContext';
+import {
+  MAX_UPLOAD_BYTES,
+  MAX_STORED_DATA_URL_CHARS,
+  compressImageToDataUrl,
+} from '../../utils/imageHelpers';
 
-export const AddProductModal = ({ isOpen, onClose }) => {
+const DEFAULT_IMAGE =
+  'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80';
+
+const INITIAL_FORM = {
+  name: '',
+  category: 'Fast Food',
+  price: '',
+  quantity: '10',
+  description: '',
+  isVeg: true,
+  image: DEFAULT_IMAGE,
+};
+
+export const AddProductModal = ({ isOpen, onClose, onProductAdded }) => {
   const { addProduct } = useMarket();
   const { currentUser } = useAuth();
+  const fileInputRef = useRef(null);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    category: 'Fast Food',
-    price: '',
-    quantity: '10',
-    description: '',
-    isVeg: true,
-    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
-  });
+  const [formData, setFormData] = useState(INITIAL_FORM);
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
 
   if (!isOpen) return null;
 
@@ -29,17 +43,77 @@ export const AddProductModal = ({ isOpen, onClose }) => {
     { label: 'Dessert', url: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80' },
   ];
 
-  const handleSubmit = (e) => {
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError('');
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file (JPG, PNG, WEBP).');
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError('Image exceeds 5MB limit. Please select a smaller file.');
+      return;
+    }
+
+    setIsProcessingImage(true);
+    try {
+      const processedUrl = await compressImageToDataUrl(file);
+      if (processedUrl.length > MAX_STORED_DATA_URL_CHARS * 1.5) {
+        setError('Image is too large even after compression. Please use a smaller image or preset.');
+        return;
+      }
+      setFormData((prev) => ({ ...prev, image: processedUrl }));
+    } catch {
+      setError('Could not process this image file. Please try another JPG/PNG or preset.');
+    } finally {
+      setIsProcessingImage(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.price || !formData.quantity) return;
+    setError('');
 
-    addProduct({
-      ...formData,
-      sellerStore: currentUser?.storeName || '',
-      sellerEmail: currentUser?.email     || '',
-    });
+    const cleanName = formData.name.trim();
+    const numericPrice = Number(formData.price);
+    const numericQty = Number(formData.quantity);
 
-    onClose();
+    if (!cleanName) {
+      setError('Please enter an item name.');
+      return;
+    }
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      setError('Please enter a valid price greater than 0.');
+      return;
+    }
+    if (!Number.isFinite(numericQty) || numericQty < 0) {
+      setError('Please enter a valid stock quantity (0 or more).');
+      return;
+    }
+    if (isProcessingImage || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const created = await addProduct({
+        ...formData,
+        name: cleanName,
+        price: numericPrice,
+        quantity: numericQty,
+        image: (formData.image || '').trim() || DEFAULT_IMAGE,
+        sellerStore: currentUser?.storeName || '',
+        sellerEmail: currentUser?.email || '',
+      });
+      setFormData(INITIAL_FORM);
+      if (onProductAdded) onProductAdded(created);
+      onClose();
+    } catch (err) {
+      console.error('Error adding product:', err);
+      setError('Could not add item. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -61,6 +135,27 @@ export const AddProductModal = ({ isOpen, onClose }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="modal-body">
+          {error && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                backgroundColor: 'rgba(255, 51, 85, 0.15)',
+                border: '1px solid rgba(255, 51, 85, 0.4)',
+                color: '#ff3355',
+                padding: '0.75rem',
+                borderRadius: '10px',
+                fontSize: '0.85rem',
+                marginBottom: '1rem',
+                fontWeight: 600,
+              }}
+            >
+              <AlertCircle size={16} style={{ flexShrink: 0 }} />
+              <span>{error}</span>
+            </div>
+          )}
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '1.25rem' }}>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
               <label className="form-label">Item Name</label>
@@ -83,7 +178,7 @@ export const AddProductModal = ({ isOpen, onClose }) => {
               >
                 <option value="Fast Food">Fast Food</option>
                 <option value="Pizzas">Pizzas</option>
-                <option value="Meals">Meals & Biryani</option>
+                <option value="Meals">Meals &amp; Biryani</option>
                 <option value="Bakery">Bakery</option>
                 <option value="Beverages">Beverages</option>
                 <option value="Healthy Bowls">Healthy Bowls</option>
@@ -150,10 +245,10 @@ export const AddProductModal = ({ isOpen, onClose }) => {
               <label className="form-label">Rate / Price (₹ INR)</label>
               <input
                 type="number"
-                min="10"
-                step="1"
+                min="1"
+                step="any"
                 className="form-input"
-                placeholder="249"
+                placeholder="120"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                 required
@@ -186,10 +281,32 @@ export const AddProductModal = ({ isOpen, onClose }) => {
             />
           </div>
 
-          {/* Image Selection Presets */}
+          {/* Image Selection Presets + Device Upload */}
           <div className="form-group" style={{ marginTop: '0.5rem' }}>
-            <label className="form-label">Product Image Preset</label>
-            <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <label className="form-label" style={{ marginBottom: 0 }}>Product Image</label>
+              <div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  style={{ display: 'none' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isProcessingImage}
+                  className="btn btn-secondary btn-sm"
+                  style={{ gap: '0.35rem', fontSize: '0.76rem', padding: '0.3rem 0.7rem' }}
+                >
+                  <Upload size={13} color="#fff200" />
+                  <span>{isProcessingImage ? 'Optimizing…' : 'Upload Photo'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.5rem', marginTop: '0.45rem' }}>
               {presetImages.map((img) => (
                 <div
                   key={img.label}
@@ -212,18 +329,23 @@ export const AddProductModal = ({ isOpen, onClose }) => {
               ))}
             </div>
             <input
-              type="url"
+              type="text"
               className="form-input"
               style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}
-              placeholder="Or paste custom image URL"
+              placeholder="Or paste custom image URL (optional)"
               value={formData.image}
               onChange={(e) => setFormData({ ...formData, image: e.target.value })}
             />
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.9rem', marginTop: '1rem' }}>
-            <Plus size={18} />
-            <span>Publish Item to Campus Menu</span>
+          <button
+            type="submit"
+            disabled={isSubmitting || isProcessingImage}
+            className="btn btn-primary"
+            style={{ width: '100%', padding: '0.9rem', marginTop: '1rem' }}
+          >
+            {isSubmitting ? <Loader2 size={18} className="spin" /> : <Plus size={18} />}
+            <span>{isSubmitting ? 'Publishing Item…' : 'Publish Item to Campus Menu'}</span>
           </button>
         </form>
       </div>

@@ -1,47 +1,82 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { generateSellerEmail } from '../utils/helpers';
+import {
+  loadJsonStorage,
+  saveJsonStorage,
+  stripLocalMeta,
+  sortByDateDesc,
+  mergeRemoteAndLocal,
+  saveSyncedRecord,
+} from '../utils/syncStorage';
+import {
+  DEFAULT_ADMIN_NOTIFICATION_EMAIL,
+  isAdminEmailTemplateConfigured,
+  sendAdminApplicationEmail,
+} from '../utils/emailService';
 import {
   db,
   usersCol,
   sellersCol,
+  notificationsCol,
   doc,
   setDoc,
   getDocs,
   onSnapshot,
   query,
   where,
-  orderBy,
 } from '../firebase';
 
 const AuthContext = createContext();
 
-// Recognized Admin / IEDC accounts and their bootstrap initial passwords
+const MM_USERS_KEY = 'mm_users';
+const MM_SELLERS_KEY = 'mm_pending_sellers';
+const MM_NOTIFICATIONS_KEY = 'mm_admin_notifications';
+const MM_ADMIN_EMAIL_KEY = 'mm_admin_notify_email';
+const MM_CURRENT_USER_KEY = 'mm_current_user';
+const SYNC_CHANNEL_NAME = 'mondaymart_auth_sync';
+
+// Single unique Admin / IEDC account (overridable via .env)
+const ADMIN_LOGIN_EMAIL = (
+  import.meta.env.VITE_ADMIN_LOGIN_EMAIL || 'iedc.chief@mondaymart.in'
+)
+  .trim()
+  .toLowerCase();
+const ADMIN_LOGIN_PASSWORD = (
+  import.meta.env.VITE_ADMIN_LOGIN_PASSWORD || 'MondayMart@2026'
+).trim();
+
 const ADMIN_ACCOUNTS = {
-  'admin@mondaymart.in': {
-    id: 'user-admin',
+  [ADMIN_LOGIN_EMAIL]: {
+    id: 'user-admin-chief',
     name: 'IEDC Admin',
-    defaultPass: 'Admin123',
-  },
-  'iedc@mondaymart.in': {
-    id: 'user-iedc',
-    name: 'IEDC Executive',
-    defaultPass: 'iedc123',
-  },
-  'iedc@mondymart.in': {
-    id: 'user-iedc-alt',
-    name: 'IEDC Executive',
-    defaultPass: 'iedc123',
+    defaultPass: ADMIN_LOGIN_PASSWORD,
   },
 };
 
 export const AuthProvider = ({ children }) => {
-  const [users, setUsers]                  = useState([]);
-  const [pendingSellers, setPendingSellers] = useState([]);
-  const [currentUser, setCurrentUser]      = useState(() => {
-    try {
-      const raw = localStorage.getItem('mm_current_user');
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
+  const [users, setUsers] = useState(() => loadJsonStorage(MM_USERS_KEY, []));
+  const [pendingSellers, setPendingSellers] = useState(() =>
+    sortByDateDesc(loadJsonStorage(MM_SELLERS_KEY, []), 'submittedAt')
+  );
+  const [notifications, setNotifications] = useState(() =>
+    sortByDateDesc(loadJsonStorage(MM_NOTIFICATIONS_KEY, []), 'createdAt')
+  );
+  const [sellersLoaded, setSellersLoaded] = useState(false);
+  const [adminNotifyEmail, setAdminNotifyEmail] = useState(() => {
+    const stored = localStorage.getItem(MM_ADMIN_EMAIL_KEY);
+    return stored !== null ? stored : DEFAULT_ADMIN_NOTIFICATION_EMAIL;
+  });
+  const [currentUser, setCurrentUser] = useState(() => {
+    const saved = loadJsonStorage(MM_CURRENT_USER_KEY, null);
+    if (saved?.role === 'admin' && saved?.email?.toLowerCase() !== ADMIN_LOGIN_EMAIL) {
+      try {
+        localStorage.removeItem(MM_CURRENT_USER_KEY);
+      } catch {
+        // Ignore storage error
+      }
+      return null;
+    }
+    return saved;
   });
 
   // ─── Real-time Firestore listeners ───────────────────────────────────────────
@@ -49,62 +84,190 @@ export const AuthProvider = ({ children }) => {
     const unsubUsers = onSnapshot(
       usersCol(),
       (snap) => {
-        const loaded = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        setUsers(loaded);
+        const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setUsers((prev) => {
+          const merged = mergeRemoteAndLocal(remote, prev);
+          saveJsonStorage(MM_USERS_KEY, merged);
+          return merged;
+        });
       },
       (err) => console.warn('Users listener:', err)
     );
 
     const unsubSellers = onSnapshot(
-      query(sellersCol(), orderBy('submittedAt', 'desc')),
+      sellersCol(),
       (snap) => {
-        const loaded = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        setPendingSellers(loaded);
+        const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setPendingSellers((prev) => {
+          const merged = sortByDateDesc(mergeRemoteAndLocal(remote, prev), 'submittedAt');
+          saveJsonStorage(MM_SELLERS_KEY, merged);
+          return merged;
+        });
+        setSellersLoaded(true);
       },
-      (err) => console.warn('PendingSellers listener:', err)
+      (err) => {
+        console.warn('PendingSellers listener:', err);
+        setSellersLoaded(true);
+      }
+    );
+
+    const unsubNotifications = onSnapshot(
+      notificationsCol(),
+      (snap) => {
+        const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setNotifications((prev) => {
+          const merged = sortByDateDesc(mergeRemoteAndLocal(remote, prev), 'createdAt');
+          saveJsonStorage(MM_NOTIFICATIONS_KEY, merged);
+          return merged;
+        });
+      },
+      (err) => console.warn('Notifications listener:', err)
+    );
+
+    const fallbackTimer = setTimeout(() => {
+      setSellersLoaded(true);
+    }, 1500);
+
+    const unsubSettings = onSnapshot(
+      doc(db, 'settings', 'adminNotifications'),
+      (snap) => {
+        if (snap.exists() && typeof snap.data()?.email === 'string') {
+          const email = snap.data().email.trim();
+          setAdminNotifyEmail(email);
+          try {
+            localStorage.setItem(MM_ADMIN_EMAIL_KEY, email);
+          } catch {
+            // Ignore localStorage failures
+          }
+        }
+      },
+      (err) => console.warn('Admin notification settings listener:', err)
     );
 
     return () => {
+      clearTimeout(fallbackTimer);
       unsubUsers();
       unsubSellers();
+      unsubNotifications();
+      unsubSettings();
+    };
+  }, []);
+
+  // ─── Cross-tab instant local sync (offline/fallback resilience) ──────────────
+  useEffect(() => {
+    const syncFromStorage = () => {
+      setUsers((prev) => mergeRemoteAndLocal(prev, loadJsonStorage(MM_USERS_KEY, [])));
+      setPendingSellers((prev) =>
+        sortByDateDesc(
+          mergeRemoteAndLocal(prev, loadJsonStorage(MM_SELLERS_KEY, [])),
+          'submittedAt'
+        )
+      );
+      setNotifications((prev) =>
+        sortByDateDesc(
+          mergeRemoteAndLocal(prev, loadJsonStorage(MM_NOTIFICATIONS_KEY, [])),
+          'createdAt'
+        )
+      );
+      setSellersLoaded(true);
+    };
+
+    const handleStorage = (e) => {
+      if (
+        e.key === MM_USERS_KEY ||
+        e.key === MM_SELLERS_KEY ||
+        e.key === MM_NOTIFICATIONS_KEY
+      ) {
+        syncFromStorage();
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+
+    let channel = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        channel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+        channel.onmessage = () => syncFromStorage();
+      } catch {
+        channel = null;
+      }
+    }
+
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      if (channel) channel.close();
     };
   }, []);
 
   // ─── Persist session to localStorage ─────────────────────────────────────────
   useEffect(() => {
     if (currentUser) {
-      localStorage.setItem('mm_current_user', JSON.stringify(currentUser));
+      saveJsonStorage(MM_CURRENT_USER_KEY, currentUser);
     } else {
-      localStorage.removeItem('mm_current_user');
+      localStorage.removeItem(MM_CURRENT_USER_KEY);
     }
   }, [currentUser]);
 
   // Keep currentUser synced if user record in Firestore updates (e.g. name or role edit)
   useEffect(() => {
-    if (currentUser && users.length > 0) {
-      const matched = users.find((u) => u.id === currentUser.id || u.email?.toLowerCase() === currentUser.email?.toLowerCase());
-      if (matched && JSON.stringify(matched) !== JSON.stringify(currentUser)) {
-        setCurrentUser(matched);
+    if (users.length === 0) return;
+    setCurrentUser((prev) => {
+      if (!prev) return prev;
+      const matched = users.find(
+        (u) => u.id === prev.id || u.email?.toLowerCase() === prev.email?.toLowerCase()
+      );
+      if (matched && JSON.stringify(matched) !== JSON.stringify(prev)) {
+        return matched;
       }
-    }
+      return prev;
+    });
   }, [users]);
 
-  // ─── Write helpers ────────────────────────────────────────────────────────────
-  const saveUser = async (user) => {
-    try {
-      await setDoc(doc(db, 'users', user.id), user, { merge: true });
-    } catch (err) {
-      console.warn('saveUser error:', err);
-    }
-  };
+  // ─── Write helpers (Firestore + local optimistic cache) ──────────────────────
+  const saveUser = useCallback(
+    (user) =>
+      saveSyncedRecord({
+        db,
+        colName: 'users',
+        record: user,
+        setter: setUsers,
+        storageKey: MM_USERS_KEY,
+        channelName: SYNC_CHANNEL_NAME,
+        syncType: 'users',
+      }),
+    []
+  );
 
-  const saveSeller = async (seller) => {
-    try {
-      await setDoc(doc(db, 'pendingSellers', seller.id), seller, { merge: true });
-    } catch (err) {
-      console.warn('saveSeller error:', err);
-    }
-  };
+  const saveSeller = useCallback(
+    (seller) =>
+      saveSyncedRecord({
+        db,
+        colName: 'pendingSellers',
+        record: seller,
+        setter: setPendingSellers,
+        storageKey: MM_SELLERS_KEY,
+        channelName: SYNC_CHANNEL_NAME,
+        syncType: 'sellers',
+        sortField: 'submittedAt',
+      }),
+    []
+  );
+
+  const saveNotification = useCallback(
+    (notification) =>
+      saveSyncedRecord({
+        db,
+        colName: 'notifications',
+        record: notification,
+        setter: setNotifications,
+        storageKey: MM_NOTIFICATIONS_KEY,
+        channelName: SYNC_CHANNEL_NAME,
+        syncType: 'notifications',
+        sortField: 'createdAt',
+      }),
+    []
+  );
 
   // ─── Helper: Find user in Firestore directly (for freshest console updates) ───
   const findUserByEmail = async (cleanEmail) => {
@@ -118,9 +281,14 @@ export const AuthProvider = ({ children }) => {
       console.warn('findUserByEmail Firestore query error:', err);
     }
 
-    // Fall back to in-memory state
+    // Fall back to in-memory / localStorage state
     const fromMemory = users.find((u) => u.email?.toLowerCase() === cleanEmail);
-    if (fromMemory) return fromMemory;
+    if (fromMemory) return stripLocalMeta(fromMemory);
+
+    const fromStorage = loadJsonStorage(MM_USERS_KEY, []).find(
+      (u) => u.email?.toLowerCase() === cleanEmail
+    );
+    if (fromStorage) return stripLocalMeta(fromStorage);
 
     return null;
   };
@@ -143,12 +311,10 @@ export const AuthProvider = ({ children }) => {
       let adminRecord = await findUserByEmail(cleanEmail);
 
       if (!adminRecord) {
-        // Database was cleared and no admin record exists in Firestore yet
-        // Check initial bootstrap password
         if (cleanPassword !== adminConfig.defaultPass) {
           return {
             success: false,
-            error: `Incorrect password for ${cleanEmail}. (Initial password is "${adminConfig.defaultPass}")`,
+            error: 'Incorrect password for this admin account.',
           };
         }
 
@@ -163,8 +329,6 @@ export const AuthProvider = ({ children }) => {
         };
         await saveUser(adminRecord);
       } else {
-        // Document exists in Firestore!
-        // Respect the password stored in Firestore (or fallback if empty)
         const expectedPass = adminRecord.password || adminConfig.defaultPass;
         if (cleanPassword !== expectedPass) {
           return { success: false, error: 'Incorrect password for this admin account.' };
@@ -186,7 +350,6 @@ export const AuthProvider = ({ children }) => {
         };
       }
 
-      // Check against current Firestore password
       const expectedPass = seller.password || seller.tempPassword;
       if (expectedPass && cleanPassword !== expectedPass) {
         return { success: false, error: 'Incorrect password for this seller account.' };
@@ -206,7 +369,6 @@ export const AuthProvider = ({ children }) => {
       };
     }
 
-    // Check against current Firestore password
     if (customer.password && cleanPassword !== customer.password) {
       return { success: false, error: 'Incorrect password for this account.' };
     }
@@ -231,8 +393,13 @@ export const AuthProvider = ({ children }) => {
     if (!cleanPass) {
       return { success: false, error: 'Please create a password for your account.' };
     }
+    if (cleanEmail === ADMIN_LOGIN_EMAIL || cleanEmail.endsWith('@mondaymart.in')) {
+      return {
+        success: false,
+        error: 'This email domain is reserved. Please register with your personal or college email.',
+      };
+    }
 
-    // Check if account already exists in Firestore
     const existing = await findUserByEmail(cleanEmail);
     if (existing) {
       return {
@@ -257,9 +424,10 @@ export const AuthProvider = ({ children }) => {
     return { success: true, user: newCustomer, role: 'customer' };
   };
 
-  // ─── Seller Onboarding ────────────────────────────────────────────────────────
+  // ─── Seller Onboarding & Admin Approval Notifications ─────────────────────────
   const submitSellerApplication = async (appData) => {
     const cleanEmail = (appData?.personalEmail || appData?.email || '').trim().toLowerCase();
+    const submittedAt = new Date().toISOString();
     const id = `req-${Date.now()}`;
     const newApp = {
       id,
@@ -270,12 +438,46 @@ export const AuthProvider = ({ children }) => {
       category:        appData?.category || 'General Food & Bakes',
       address:         appData?.address  || 'Campus Stall',
       idPhotoUrl:      appData?.idPhotoUrl || '',
-      submittedAt:     new Date().toISOString(),
+      submittedAt,
       isPhoneVerified: true,
       status:          'pending',
     };
+
+    const newNotification = {
+      id:            `notif-${id}`,
+      type:          'seller_approval_request',
+      requestId:     id,
+      title:         'New Venture Approval Request',
+      message:       `${newApp.storeName} by ${newApp.ownerName} is waiting for IEDC approval.`,
+      storeName:     newApp.storeName,
+      ownerName:     newApp.ownerName,
+      personalEmail: newApp.personalEmail,
+      phone:         newApp.phone,
+      category:      newApp.category,
+      createdAt:     submittedAt,
+      read:          false,
+      status:        'pending',
+    };
+
     await saveSeller(newApp);
-    return { success: true, application: newApp };
+    await saveNotification(newNotification);
+
+    // Optional EmailJS alert to admin when dedicated template & admin email are configured
+    const targetAdminEmail = (adminNotifyEmail || DEFAULT_ADMIN_NOTIFICATION_EMAIL || '').trim();
+    if (targetAdminEmail && isAdminEmailTemplateConfigured()) {
+      sendAdminApplicationEmail({
+        toEmail:       targetAdminEmail,
+        storeName:     newApp.storeName,
+        ownerName:     newApp.ownerName,
+        personalEmail: newApp.personalEmail,
+        phone:         newApp.phone,
+        category:      newApp.category,
+        address:       newApp.address,
+        submittedAt,
+      }).catch((err) => console.warn('Optional admin email alert error:', err));
+    }
+
+    return { success: true, application: newApp, notification: newNotification };
   };
 
   const approveSeller = async (requestId) => {
@@ -285,7 +487,6 @@ export const AuthProvider = ({ children }) => {
     let baseEmail = generateSellerEmail(target.storeName);
     let sellerEmail = baseEmail;
 
-    // Ensure email is unique across existing users
     let counter = 1;
     while (users.some((u) => u.email?.toLowerCase() === sellerEmail.toLowerCase())) {
       counter++;
@@ -294,6 +495,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     const tempPassword = `seller${Math.floor(1000 + Math.random() * 9000)}`;
+    const nowIso = new Date().toISOString();
 
     const newSellerUser = {
       id:            `user-s-${Date.now()}`,
@@ -308,7 +510,7 @@ export const AuthProvider = ({ children }) => {
       avatar:        `https://api.dicebear.com/7.x/identicon/svg?seed=${sellerEmail}`,
       tempPassword,
       password:      tempPassword,
-      approvedAt:    new Date().toISOString(),
+      approvedAt:    nowIso,
     };
 
     await saveUser(newSellerUser);
@@ -317,7 +519,25 @@ export const AuthProvider = ({ children }) => {
       status: 'approved',
       assignedEmail: sellerEmail,
       tempPassword,
-      approvedAt: new Date().toISOString(),
+      approvedAt: nowIso,
+      updatedAt: nowIso,
+    });
+
+    await saveNotification({
+      id: `notif-${requestId}`,
+      type: 'seller_approval_request',
+      requestId,
+      title: 'Venture Approved',
+      message: `${target.storeName} (${target.ownerName}) was approved as ${sellerEmail}.`,
+      storeName: target.storeName,
+      ownerName: target.ownerName,
+      personalEmail: target.personalEmail,
+      category: target.category,
+      createdAt: target.submittedAt || nowIso,
+      read: true,
+      status: 'approved',
+      resolvedAt: nowIso,
+      updatedAt: nowIso,
     });
 
     return { success: true, sellerEmail, tempPassword, sellerUser: newSellerUser };
@@ -326,13 +546,136 @@ export const AuthProvider = ({ children }) => {
   const rejectSeller = async (requestId, reason = 'Documentation incomplete') => {
     const target = pendingSellers.find((r) => r.id === requestId);
     if (!target) return { success: false };
-    await saveSeller({ ...target, status: 'rejected', rejectReason: reason });
+    const nowIso = new Date().toISOString();
+
+    await saveSeller({
+      ...target,
+      status: 'rejected',
+      rejectReason: reason,
+      updatedAt: nowIso,
+    });
+
+    await saveNotification({
+      id: `notif-${requestId}`,
+      type: 'seller_approval_request',
+      requestId,
+      title: 'Venture Declined',
+      message: `${target.storeName} (${target.ownerName}) was declined.`,
+      storeName: target.storeName,
+      ownerName: target.ownerName,
+      personalEmail: target.personalEmail,
+      category: target.category,
+      createdAt: target.submittedAt || nowIso,
+      read: true,
+      status: 'rejected',
+      resolvedAt: nowIso,
+      updatedAt: nowIso,
+    });
+
     return { success: true };
   };
 
+  // Combine persisted notifications with any pending applications missing a notification record
+  const adminNotifications = useMemo(() => {
+    const sellerById = new Map(pendingSellers.map((s) => [s.id, s]));
+    const byId = new Map();
+
+    for (const notif of notifications) {
+      const linkedSeller = notif.requestId ? sellerById.get(notif.requestId) : null;
+      const effectiveStatus = linkedSeller?.status || notif.status || 'pending';
+      const isResolved = effectiveStatus !== 'pending';
+      byId.set(notif.id, {
+        ...notif,
+        status: effectiveStatus,
+        read: isResolved ? true : Boolean(notif.read),
+      });
+    }
+
+    for (const seller of pendingSellers) {
+      if (seller.status !== 'pending') continue;
+      const notifId = `notif-${seller.id}`;
+      if (!byId.has(notifId)) {
+        byId.set(notifId, {
+          id: notifId,
+          type: 'seller_approval_request',
+          requestId: seller.id,
+          title: 'New Venture Approval Request',
+          message: `${seller.storeName} by ${seller.ownerName} is waiting for IEDC approval.`,
+          storeName: seller.storeName,
+          ownerName: seller.ownerName,
+          personalEmail: seller.personalEmail,
+          phone: seller.phone,
+          category: seller.category,
+          createdAt: seller.submittedAt,
+          read: false,
+          status: 'pending',
+        });
+      }
+    }
+
+    return sortByDateDesc(Array.from(byId.values()), 'createdAt');
+  }, [notifications, pendingSellers]);
+
+  const unreadNotificationCount = useMemo(
+    () => adminNotifications.filter((n) => n.status === 'pending' && !n.read).length,
+    [adminNotifications]
+  );
+
+  const markNotificationRead = useCallback(
+    async (notificationId) => {
+      const target = adminNotifications.find((n) => n.id === notificationId);
+      if (!target || target.read) return;
+      const nowIso = new Date().toISOString();
+      await saveNotification({
+        ...target,
+        read: true,
+        readAt: nowIso,
+        updatedAt: nowIso,
+      });
+    },
+    [adminNotifications, saveNotification]
+  );
+
+  const markAllNotificationsRead = useCallback(async () => {
+    const unread = adminNotifications.filter((n) => !n.read);
+    if (unread.length === 0) return;
+    const nowIso = new Date().toISOString();
+    await Promise.all(
+      unread.map((n) =>
+        saveNotification({
+          ...n,
+          read: true,
+          readAt: nowIso,
+          updatedAt: nowIso,
+        })
+      )
+    );
+  }, [adminNotifications, saveNotification]);
+
+  const updateAdminNotifyEmail = useCallback(async (email) => {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    setAdminNotifyEmail(cleanEmail);
+    try {
+      localStorage.setItem(MM_ADMIN_EMAIL_KEY, cleanEmail);
+    } catch {
+      // Ignore localStorage failures
+    }
+    try {
+      await setDoc(
+        doc(db, 'settings', 'adminNotifications'),
+        { email: cleanEmail, updatedAt: new Date().toISOString() },
+        { merge: true }
+      );
+      return { success: true };
+    } catch (err) {
+      console.warn('updateAdminNotifyEmail error:', err);
+      return { success: false, localFallback: true };
+    }
+  }, []);
+
   const logout = () => {
     setCurrentUser(null);
-    localStorage.removeItem('mm_current_user');
+    localStorage.removeItem(MM_CURRENT_USER_KEY);
   };
 
   return (
@@ -341,11 +684,18 @@ export const AuthProvider = ({ children }) => {
         currentUser,
         users,
         pendingSellers,
+        sellersLoaded,
+        adminNotifications,
+        unreadNotificationCount,
+        adminNotifyEmail,
         login,
         registerCustomer,
         submitSellerApplication,
         approveSeller,
         rejectSeller,
+        markNotificationRead,
+        markAllNotificationsRead,
+        updateAdminNotifyEmail,
         logout,
         setCurrentUser,
       }}
