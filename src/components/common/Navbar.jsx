@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useMarket } from '../../context/MarketContext';
+import { BrandLogo } from './BrandLogo';
+import { formatDateTime } from '../../utils/helpers';
 import {
   ShoppingBag,
   Store,
@@ -11,6 +13,9 @@ import {
   Wifi,
   Menu,
   X,
+  Bell,
+  CheckCheck,
+  ArrowRight,
 } from 'lucide-react';
 
 export const Navbar = ({
@@ -24,13 +29,73 @@ export const Navbar = ({
   currentView,
   setCurrentView,
 }) => {
-  const { currentUser, logout, pendingSellers } = useAuth();
+  const {
+    currentUser,
+    logout,
+    pendingSellers,
+    adminNotifications,
+    unreadNotificationCount,
+    markNotificationRead,
+    markAllNotificationsRead,
+  } = useAuth();
   const { cart, orders } = useMarket();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+  const [browserNotifPerm, setBrowserNotifPerm] = useState(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
+  const notifContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (!notifDropdownOpen) return;
+    const handleClickOutside = (e) => {
+      if (notifContainerRef.current && !notifContainerRef.current.contains(e.target)) {
+        setNotifDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setNotifDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [notifDropdownOpen]);
+
+  const handleRequestBrowserNotifs = async () => {
+    if (typeof Notification === 'undefined') return;
+    try {
+      const perm = await Notification.requestPermission();
+      setBrowserNotifPerm(perm);
+    } catch {
+      // Ignore permission request failures
+    }
+  };
+
+  const handleOpenNotifReview = (notif) => {
+    if (notif && !notif.read) {
+      markNotificationRead(notif.id);
+    }
+    setNotifDropdownOpen(false);
+    setMobileMenuOpen(false);
+    if (onOpenAdminApproval) {
+      onOpenAdminApproval();
+    } else {
+      setCurrentView('admin');
+    }
+  };
 
   const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'monday-mart-27b80';
   const cartItemCount = Object.values(cart).reduce((sum, q) => sum + q, 0);
   const pendingCount = pendingSellers.filter((s) => s.status === 'pending').length;
+  const isAdmin = currentUser?.role === 'admin';
+  const badgeCount = unreadNotificationCount > 0 ? unreadNotificationCount : pendingCount;
+  const visibleNotifications = [
+    ...adminNotifications.filter((n) => n.status === 'pending'),
+    ...adminNotifications.filter((n) => n.status !== 'pending').slice(0, 3),
+  ];
   const activeCustomerOrders = orders.filter((o) => {
     const isActive = o.status !== 'completed' && o.status !== 'cancelled';
     if (!isActive) return false;
@@ -61,48 +126,31 @@ export const Navbar = ({
         {/* Brand Logo with IEDC Theme */}
         <div
           onClick={() => handleNavAction(() => setCurrentView('landing'))}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer', flexShrink: 0 }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', cursor: 'pointer', flexShrink: 0 }}
         >
-          <div
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '12px',
-              background: '#000000',
-              border: '2px solid #fff200',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff200',
-              fontWeight: 800,
-              fontSize: '1.25rem',
-              boxShadow: '0 0 16px rgba(255, 242, 0, 0.35)',
-            }}
-          >
-            M⚡
-          </div>
+          <BrandLogo size={38} />
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <span style={{ fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#ffffff', fontFamily: 'var(--font-heading)' }}>
-                Monday<span style={{ color: '#fff200', textShadow: '0 0 10px rgba(255, 242, 0, 0.4)' }}>Market</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <span style={{ fontSize: 'clamp(1.08rem, 2.5vw, 1.28rem)', fontWeight: 800, letterSpacing: '-0.025em', color: '#ffffff', fontFamily: 'var(--font-heading)' }}>
+                Monday<span style={{ color: '#fff200' }}>Market</span>
               </span>
               <span
                 style={{
-                  background: 'rgba(255, 242, 0, 0.15)',
+                  background: 'rgba(255, 242, 0, 0.14)',
                   color: '#fff200',
-                  border: '1px solid rgba(255, 242, 0, 0.4)',
-                  fontSize: '0.62rem',
+                  border: '1px solid rgba(255, 242, 0, 0.35)',
+                  fontSize: '0.6rem',
                   fontWeight: 800,
                   padding: '2px 6px',
-                  borderRadius: '5px',
-                  letterSpacing: '0.05em',
+                  borderRadius: '6px',
+                  letterSpacing: '0.06em',
                 }}
               >
                 IEDC
               </span>
             </div>
-            <p className="hide-sm" style={{ fontSize: '0.7rem', color: '#a1a1aa', fontWeight: 500, lineHeight: 1 }}>
-              Student Innovation & Campus Stalls
+            <p className="hide-sm" style={{ fontSize: '0.68rem', color: '#a1a1aa', fontWeight: 500, lineHeight: 1.15, marginTop: '1px' }}>
+              Campus Stalls &amp; Express Pickup
             </p>
           </div>
         </div>
@@ -150,31 +198,281 @@ export const Navbar = ({
           </button>
         </div>
 
-        {/* Right Side: Desktop Controls & Mobile Hamburger */}
+        {/* Right Side: Notification Bell (Admin), Desktop Controls & Mobile Hamburger */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-          {/* Mobile Cart Quick Icon (Always accessible on phones) */}
-          <button
-            onClick={onOpenCart}
-            className="btn btn-primary btn-sm show-mobile"
-            style={{ position: 'relative', padding: '0.45rem 0.75rem', gap: '0.35rem' }}
-          >
-            <ShoppingBag size={16} />
-            {cartItemCount > 0 && (
-              <span
+          {/* Admin Approval Notification Bell (Visible on Desktop & Mobile) */}
+          {isAdmin && (
+            <div ref={notifContainerRef} style={{ position: 'relative' }}>
+              <button
+                onClick={() => setNotifDropdownOpen((prev) => !prev)}
+                className="btn btn-secondary btn-sm"
+                aria-label="Approval Notifications"
+                title="Venture Approval Notifications"
                 style={{
-                  backgroundColor: '#000000',
-                  color: '#fff200',
-                  fontSize: '0.72rem',
-                  fontWeight: 800,
-                  borderRadius: '9999px',
-                  padding: '0px 5px',
-                  border: '1px solid #fff200',
+                  position: 'relative',
+                  padding: '0.45rem 0.65rem',
+                  borderColor: badgeCount > 0 ? '#fff200' : 'rgba(255, 255, 255, 0.2)',
+                  color: badgeCount > 0 ? '#fff200' : '#ffffff',
+                  backgroundColor:
+                    unreadNotificationCount > 0
+                      ? 'rgba(255, 242, 0, 0.14)'
+                      : 'var(--bg-subtle)',
+                  boxShadow:
+                    unreadNotificationCount > 0
+                      ? '0 0 14px rgba(255, 242, 0, 0.35)'
+                      : 'none',
                 }}
               >
-                {cartItemCount}
-              </span>
-            )}
-          </button>
+                <Bell size={18} />
+                {badgeCount > 0 && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '-6px',
+                      right: '-6px',
+                      minWidth: '19px',
+                      height: '19px',
+                      borderRadius: '9999px',
+                      backgroundColor: unreadNotificationCount > 0 ? '#ff3355' : '#fff200',
+                      color: unreadNotificationCount > 0 ? '#ffffff' : '#000000',
+                      fontSize: '0.68rem',
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '0 5px',
+                      border: '2px solid #09090b',
+                      boxShadow:
+                        unreadNotificationCount > 0
+                          ? '0 0 10px rgba(255, 51, 85, 0.7)'
+                          : 'none',
+                    }}
+                  >
+                    {badgeCount}
+                  </span>
+                )}
+              </button>
+
+              {notifDropdownOpen && (
+                <div
+                  style={{
+                    position: 'fixed',
+                    top: '76px',
+                    right: '16px',
+                    width: 'min(390px, calc(100vw - 24px))',
+                    backgroundColor: '#121218',
+                    border: '1.5px solid rgba(255, 242, 0, 0.4)',
+                    borderRadius: '18px',
+                    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 25px rgba(255, 242, 0, 0.14)',
+                    zIndex: 950,
+                    overflow: 'hidden',
+                    animation: 'slideDown 0.18s ease-out',
+                  }}
+                >
+                  {/* Popover Header */}
+                  <div
+                    style={{
+                      padding: '0.95rem 1.15rem',
+                      borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                      backgroundColor: '#0d0d12',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.5rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <Bell size={16} color="#fff200" />
+                      <span style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', fontFamily: 'var(--font-heading)' }}>
+                        Approval Notifications
+                      </span>
+                      {pendingCount > 0 && (
+                        <span
+                          style={{
+                            backgroundColor: '#fff200',
+                            color: '#000000',
+                            borderRadius: '9999px',
+                            padding: '1px 7px',
+                            fontSize: '0.7rem',
+                            fontWeight: 800,
+                          }}
+                        >
+                          {pendingCount} pending
+                        </span>
+                      )}
+                    </div>
+
+                    {unreadNotificationCount > 0 && (
+                      <button
+                        onClick={markAllNotificationsRead}
+                        className="btn btn-ghost btn-sm"
+                        style={{ padding: '0.25rem 0.5rem', fontSize: '0.72rem', color: '#fff200', gap: '0.3rem' }}
+                      >
+                        <CheckCheck size={13} />
+                        <span>Mark all read</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Desktop Notification Permission Prompt */}
+                  {browserNotifPerm === 'default' && (
+                    <div
+                      style={{
+                        padding: '0.6rem 1.15rem',
+                        backgroundColor: 'rgba(255, 242, 0, 0.08)',
+                        borderBottom: '1px solid rgba(255, 242, 0, 0.2)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        fontSize: '0.76rem',
+                      }}
+                    >
+                      <span style={{ color: '#e4e4e7' }}>Get instant browser alerts for new applicants</span>
+                      <button
+                        onClick={handleRequestBrowserNotifs}
+                        className="btn btn-primary btn-sm"
+                        style={{ padding: '0.25rem 0.65rem', fontSize: '0.72rem' }}
+                      >
+                        Enable Alerts
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Notifications List */}
+                  <div style={{ maxHeight: '340px', overflowY: 'auto' }}>
+                    {visibleNotifications.length === 0 ? (
+                      <div style={{ padding: '2rem 1.25rem', textAlign: 'center', color: '#71717a' }}>
+                        <ShieldCheck size={32} color="#3f3f46" style={{ margin: '0 auto 0.65rem' }} />
+                        <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#ffffff' }}>
+                          All caught up!
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: '#a1a1aa', marginTop: '0.2rem' }}>
+                          New stall applications will appear here immediately.
+                        </div>
+                      </div>
+                    ) : (
+                      visibleNotifications.map((notif) => {
+                        const isPending = notif.status === 'pending';
+                        const isUnread = isPending && !notif.read;
+                        return (
+                          <div
+                            key={notif.id}
+                            onClick={() => handleOpenNotifReview(notif)}
+                            style={{
+                              padding: '0.9rem 1.15rem',
+                              borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                              backgroundColor: isUnread ? 'rgba(255, 242, 0, 0.06)' : 'transparent',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '0.35rem',
+                              transition: 'var(--transition)',
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.backgroundColor = 'rgba(255, 242, 0, 0.1)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor = isUnread ? 'rgba(255, 242, 0, 0.06)' : 'transparent';
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
+                                {isUnread && (
+                                  <span
+                                    style={{
+                                      width: '8px',
+                                      height: '8px',
+                                      borderRadius: '50%',
+                                      backgroundColor: '#fff200',
+                                      boxShadow: '0 0 8px #fff200',
+                                      flexShrink: 0,
+                                    }}
+                                  />
+                                )}
+                                <span style={{ fontWeight: 700, fontSize: '0.86rem', color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {notif.storeName || notif.title}
+                                </span>
+                              </div>
+                              <span
+                                className={
+                                  isPending
+                                    ? 'badge badge-warning'
+                                    : notif.status === 'approved'
+                                    ? 'badge badge-success'
+                                    : 'badge badge-secondary'
+                                }
+                                style={{ fontSize: '0.62rem', padding: '0.15rem 0.45rem' }}
+                              >
+                                {isPending ? 'Pending' : notif.status === 'approved' ? 'Approved' : 'Declined'}
+                              </span>
+                            </div>
+
+                            <div style={{ fontSize: '0.78rem', color: '#d4d4d8', lineHeight: 1.4 }}>
+                              {notif.message}
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: '#71717a', marginTop: '0.15rem' }}>
+                              <span>{formatDateTime(notif.createdAt)}</span>
+                              {isPending && (
+                                <span style={{ color: '#fff200', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                                  Review &amp; Approve <ArrowRight size={12} />
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Popover Footer */}
+                  <div
+                    style={{
+                      padding: '0.7rem 1.15rem',
+                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                      backgroundColor: '#0d0d12',
+                    }}
+                  >
+                    <button
+                      onClick={() => handleOpenNotifReview(null)}
+                      className="btn btn-primary btn-sm"
+                      style={{ width: '100%', justifyContent: 'center', gap: '0.4rem' }}
+                    >
+                      <ShieldCheck size={15} />
+                      <span>Open Approval Console ({pendingCount} pending)</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Mobile Cart Quick Icon (Shown for customers/guests or when cart has items) */}
+          {(!currentUser || currentUser.role === 'customer' || cartItemCount > 0) && (
+            <button
+              onClick={onOpenCart}
+              className="btn btn-primary btn-sm show-mobile"
+              style={{ position: 'relative', padding: '0.45rem 0.75rem', gap: '0.35rem' }}
+            >
+              <ShoppingBag size={16} />
+              {cartItemCount > 0 && (
+                <span
+                  style={{
+                    backgroundColor: '#000000',
+                    color: '#fff200',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    borderRadius: '9999px',
+                    padding: '0px 5px',
+                    border: '1px solid #fff200',
+                  }}
+                >
+                  {cartItemCount}
+                </span>
+              )}
+            </button>
+          )}
 
           {/* Mobile Hamburger Toggle Button */}
           <button

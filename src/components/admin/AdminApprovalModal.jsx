@@ -17,7 +17,6 @@ import {
   Send,
   Loader2,
   AlertCircle,
-  Key,
 } from 'lucide-react';
 import { formatDateTime } from '../../utils/helpers';
 

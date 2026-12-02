@@ -24,26 +24,36 @@ export const SellerDashboard = ({ onSwitchToCustomer, onSwitchToLanding }) => {
   const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'inventory'
   const [orderFilter, setOrderFilter] = useState('active'); // 'all' | 'active' | 'completed'
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [addedNotice, setAddedNotice] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editPrice, setEditPrice] = useState('');
   const [editQuantity, setEditQuantity] = useState('');
 
-  const sellerEmail = currentUser?.email;
-  const sellerProducts = products.filter(
-    (p) => !sellerEmail || p.sellerEmail === sellerEmail
-  );
+  const sellerEmail = (currentUser?.email || '').trim().toLowerCase();
+  const matchesSellerEmail = (email) =>
+    !sellerEmail || (email || '').trim().toLowerCase() === sellerEmail;
+
+  const sellerProducts = products.filter((p) => matchesSellerEmail(p.sellerEmail));
   const sellerOrders = orders.filter((o) =>
-    o.items.some((it) => !sellerEmail || it.product.sellerEmail === sellerEmail)
+    o.items.some((it) => matchesSellerEmail(it.product?.sellerEmail))
   );
 
   const totalRevenue = sellerOrders
     .filter((o) => o.status === 'completed')
     .reduce((sum, o) => {
       const sellerTotal = o.items
-        .filter((it) => !sellerEmail || it.product.sellerEmail === sellerEmail)
+        .filter((it) => matchesSellerEmail(it.product?.sellerEmail))
         .reduce((itemSum, it) => itemSum + it.unitPrice * it.quantity, 0);
       return sum + sellerTotal;
     }, 0);
+
+  const handleProductAdded = (product) => {
+    setActiveTab('inventory');
+    if (product?.name) {
+      setAddedNotice(`"${product.name}" published to your stall menu!`);
+      setTimeout(() => setAddedNotice(''), 4000);
+    }
+  };
 
   const activeOrders = sellerOrders.filter(
     (o) => o.status !== 'completed' && o.status !== 'cancelled'
@@ -277,6 +287,28 @@ export const SellerDashboard = ({ onSwitchToCustomer, onSwitchToLanding }) => {
             </div>
           )}
         </div>
+
+        {/* Added Confirmation Notice */}
+        {addedNotice && (
+          <div
+            style={{
+              marginBottom: '1.25rem',
+              padding: '0.85rem 1.2rem',
+              borderRadius: '14px',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              border: '1px solid rgba(16, 185, 129, 0.4)',
+              color: '#34d399',
+              fontSize: '0.9rem',
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+            }}
+          >
+            <Check size={17} />
+            <span>{addedNotice}</span>
+          </div>
+        )}
 
         {/* Tab Content */}
         {activeTab === 'orders' ? (
@@ -586,7 +618,11 @@ export const SellerDashboard = ({ onSwitchToCustomer, onSwitchToLanding }) => {
         )}
 
         {/* Add Product Modal */}
-        <AddProductModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} />
+        <AddProductModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          onProductAdded={handleProductAdded}
+        />
       </div>
     </div>
   );

@@ -496,6 +496,42 @@ h1, h2, h3, h4, h5, h6 {
   animation: pulseNeon 2.5s infinite;
 }
 
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #34d399;
+  box-shadow: 0 0 8px #34d399;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.bg-grid-soft {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.gradient-highlight {
+  background: linear-gradient(95deg, #fff200 0%, #fde047 55%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 /* ==========================================================================
    Responsive Utilities & Multi-Device System
    ========================================================================== */
@@ -632,7 +668,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .container {
-    padding: 0 0.85rem;
+    padding: 0 1.15rem;
   }
 
   .modal-backdrop {
@@ -665,7 +701,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Ultra-compact Phones Breakpoint (<= 360px - e.g. iPhone SE / small Androids) */
 @media (max-width: 360px) {
   .container {
-    padding: 0 0.5rem;
+    padding: 0 0.9rem;
   }
 
   .pin-digit-box {

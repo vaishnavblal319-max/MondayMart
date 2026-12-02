@@ -6,25 +6,34 @@ import {
   Eye,
   Store,
   Mail,
-  Phone,
-  MapPin,
   ArrowRight,
   Copy,
   Check,
   Clock,
-  Sparkles,
-  ExternalLink,
   ShoppingBag,
   Send,
   Loader2,
   AlertCircle,
+  Bell,
+  CheckCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { sendVentureApprovalEmail } from '../../utils/emailService';
+import { sendVentureApprovalEmail, isAdminEmailTemplateConfigured } from '../../utils/emailService';
 import { formatDateTime } from '../../utils/helpers';
 
 export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
-  const { pendingSellers, users, approveSeller, rejectSeller, login } = useAuth();
+  const {
+    pendingSellers,
+    users,
+    approveSeller,
+    rejectSeller,
+    login,
+    adminNotifications,
+    unreadNotificationCount,
+    markAllNotificationsRead,
+    adminNotifyEmail,
+    updateAdminNotifyEmail,
+  } = useAuth();
   const [activeTab, setActiveTab] = useState('pending'); // 'pending' | 'approved'
   const [selectedIdPhoto, setSelectedIdPhoto] = useState(null);
   const [approvalResult, setApprovalResult] = useState(null);
@@ -32,10 +41,41 @@ export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
   const [copiedPassword, setCopiedPassword] = useState(false);
   const [mailStatus, setMailStatus] = useState(null);
   const [resendingId, setResendingId] = useState(null);
+  const [approvingId, setApprovingId] = useState(null);
+  const [showNotifSettings, setShowNotifSettings] = useState(false);
+  const [draftEmail, setDraftEmail] = useState(null);
+  const [emailSavedNotice, setEmailSavedNotice] = useState('');
+  const [browserNotifPerm, setBrowserNotifPerm] = useState(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
+  const emailInput = draftEmail !== null ? draftEmail : (adminNotifyEmail || '');
 
   const pendingList = pendingSellers.filter((s) => s.status === 'pending');
   const approvedList = pendingSellers.filter((s) => s.status === 'approved');
   const totalSellers = users.filter((u) => u.role === 'seller').length;
+  const unreadRequestIds = new Set(
+    adminNotifications
+      .filter((n) => n.status === 'pending' && !n.read && n.requestId)
+      .map((n) => n.requestId)
+  );
+
+  const handleEnableBrowserAlerts = async () => {
+    if (typeof Notification === 'undefined') return;
+    try {
+      const perm = await Notification.requestPermission();
+      setBrowserNotifPerm(perm);
+    } catch {
+      // Ignore permission prompt failures
+    }
+  };
+
+  const handleSaveAlertEmail = async (e) => {
+    e.preventDefault();
+    await updateAdminNotifyEmail(emailInput);
+    setDraftEmail(null);
+    setEmailSavedNotice('Admin alert email saved.');
+    setTimeout(() => setEmailSavedNotice(''), 3000);
+  };
 
   const dispatchApprovalEmail = async (sellerUser, officialEmail, tempPassword) => {
     const recipient = sellerUser?.personalEmail || sellerUser?.email;
@@ -65,10 +105,16 @@ export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
   };
 
   const handleApprove = async (requestId) => {
-    const result = await approveSeller(requestId);
-    if (result && result.success) {
-      setApprovalResult(result);
-      await dispatchApprovalEmail(result.sellerUser, result.sellerEmail, result.tempPassword);
+    if (approvingId) return;
+    setApprovingId(requestId);
+    try {
+      const result = await approveSeller(requestId);
+      if (result && result.success) {
+        setApprovalResult(result);
+        await dispatchApprovalEmail(result.sellerUser, result.sellerEmail, result.tempPassword);
+      }
+    } finally {
+      setApprovingId(null);
     }
   };
 
@@ -175,6 +221,18 @@ export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
 
           {/* Quick Shortcuts */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => setShowNotifSettings((prev) => !prev)}
+              className="btn btn-secondary"
+              style={{
+                gap: '0.5rem',
+                borderColor: showNotifSettings ? '#fff200' : 'rgba(255, 242, 0, 0.35)',
+                color: '#fff200',
+              }}
+            >
+              <Bell size={16} />
+              <span>Alert Settings</span>
+            </button>
             {onSwitchToCustomer && (
               <button
                 onClick={onSwitchToCustomer}
@@ -187,6 +245,147 @@ export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
             )}
           </div>
         </div>
+
+        {/* Optional Notification Settings Panel */}
+        {showNotifSettings && (
+          <div
+            style={{
+              backgroundColor: '#121218',
+              border: '1px solid rgba(255, 242, 0, 0.35)',
+              borderRadius: '18px',
+              padding: '1.25rem 1.5rem',
+              marginBottom: '1.75rem',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+              gap: '1.25rem',
+              alignItems: 'center',
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '0.95rem', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Bell size={16} color="#fff200" />
+                <span>Browser Push Notifications</span>
+              </div>
+              <p style={{ fontSize: '0.8rem', color: '#a1a1aa', margin: '0 0 0.75rem' }}>
+                Receive instant OS/browser notifications when a student applies while this tab is open.
+              </p>
+              {browserNotifPerm === 'granted' ? (
+                <span className="badge badge-success">✓ Browser Alerts Active</span>
+              ) : browserNotifPerm === 'denied' ? (
+                <span className="badge badge-warning">Blocked in browser site settings</span>
+              ) : browserNotifPerm === 'unsupported' ? (
+                <span className="badge badge-secondary">Not supported in this browser</span>
+              ) : (
+                <button onClick={handleEnableBrowserAlerts} className="btn btn-primary btn-sm">
+                  Enable Browser Alerts
+                </button>
+              )}
+            </div>
+
+            <form onSubmit={handleSaveAlertEmail}>
+              <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '0.95rem', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Mail size={16} color="#fff200" />
+                <span>Admin Email Alert Recipient (Optional)</span>
+              </div>
+              <p style={{ fontSize: '0.78rem', color: '#a1a1aa', margin: '0 0 0.6rem' }}>
+                {isAdminEmailTemplateConfigured()
+                  ? 'EmailJS admin template is active — new applications will also email this address.'
+                  : 'Set VITE_EMAILJS_ADMIN_TEMPLATE_ID in .env to also send EmailJS alerts when students apply.'}
+              </p>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <input
+                  type="email"
+                  className="form-input"
+                  style={{ flex: 1, minWidth: '180px', padding: '0.5rem 0.8rem', fontSize: '0.85rem' }}
+                  placeholder="iedc-admin@college.edu"
+                  value={emailInput}
+                  onChange={(e) => setDraftEmail(e.target.value)}
+                />
+                <button type="submit" className="btn btn-secondary btn-sm" style={{ borderColor: '#fff200', color: '#fff200' }}>
+                  Save Email
+                </button>
+              </div>
+              {emailSavedNotice && (
+                <div style={{ fontSize: '0.76rem', color: '#34d399', marginTop: '0.35rem', fontWeight: 600 }}>
+                  {emailSavedNotice}
+                </div>
+              )}
+            </form>
+          </div>
+        )}
+
+        {/* Active Approval Notification Alert Banner */}
+        {pendingList.length > 0 && (unreadNotificationCount > 0 || activeTab !== 'pending') && (
+          <div
+            style={{
+              background: 'linear-gradient(135deg, rgba(255, 242, 0, 0.14) 0%, rgba(18, 18, 24, 0.96) 100%)',
+              border: '1.5px solid #fff200',
+              borderRadius: '18px',
+              padding: '1.1rem 1.4rem',
+              marginBottom: '1.75rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1rem',
+              boxShadow: '0 0 24px rgba(255, 242, 0, 0.16)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '12px',
+                  backgroundColor: '#fff200',
+                  color: '#000000',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Bell size={20} />
+              </div>
+              <div>
+                <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '0.96rem', fontFamily: 'var(--font-heading)' }}>
+                  {pendingList.length === 1
+                    ? `1 Venture Application Waiting for Approval: ${pendingList[0].storeName}`
+                    : `${pendingList.length} Venture Applications Waiting for Approval`}
+                </div>
+                <div style={{ fontSize: '0.8rem', color: '#d4d4d8' }}>
+                  Latest submission by <strong>{pendingList[0].ownerName}</strong> ({pendingList[0].personalEmail})
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+              {activeTab !== 'pending' && (
+                <button
+                  onClick={() => {
+                    setActiveTab('pending');
+                    setApprovalResult(null);
+                  }}
+                  className="btn btn-primary btn-sm"
+                  style={{ gap: '0.35rem' }}
+                >
+                  <span>Review Pending</span>
+                  <ArrowRight size={14} />
+                </button>
+              )}
+              {unreadNotificationCount > 0 && (
+                <button
+                  onClick={markAllNotificationsRead}
+                  className="btn btn-secondary btn-sm"
+                  style={{ gap: '0.35rem', borderColor: 'rgba(255, 242, 0, 0.4)', color: '#fff200' }}
+                >
+                  <CheckCheck size={14} />
+                  <span>Mark Read</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Quick Metrics Cards */}
         <div
@@ -509,26 +708,36 @@ export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                {pendingList.map((app) => (
+                {pendingList.map((app) => {
+                  const isUnread = unreadRequestIds.has(app.id);
+                  const isApproving = approvingId === app.id;
+                  return (
                   <div
                     key={app.id}
                     style={{
                       background: '#121217',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      border: isUnread ? '1.5px solid rgba(255, 242, 0, 0.55)' : '1px solid rgba(255, 255, 255, 0.1)',
                       borderRadius: '20px',
                       padding: '1.75rem',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '1.25rem',
-                      boxShadow: '0 10px 30px rgba(0, 0, 0, 0.4)',
+                      boxShadow: isUnread
+                        ? '0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 242, 0, 0.12)'
+                        : '0 10px 30px rgba(0, 0, 0, 0.4)',
                     }}
                   >
                     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.35rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
                           <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', fontFamily: 'var(--font-heading)', margin: 0 }}>
                             {app.storeName}
                           </h3>
+                          {isUnread && (
+                            <span className="badge badge-primary" style={{ fontSize: '0.68rem' }}>
+                              NEW
+                            </span>
+                          )}
                           <span className="badge badge-iedc">{app.category}</span>
                           <span className="badge badge-success">✓ Phone OTP Verified</span>
                         </div>
@@ -541,6 +750,7 @@ export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
                       <div style={{ display: 'flex', gap: '0.75rem' }}>
                         <button
                           onClick={() => rejectSeller(app.id)}
+                          disabled={isApproving}
                           className="btn btn-secondary btn-sm"
                           style={{ borderColor: 'rgba(255, 51, 85, 0.3)', color: '#ff3355' }}
                         >
@@ -549,11 +759,12 @@ export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
                         </button>
                         <button
                           onClick={() => handleApprove(app.id)}
+                          disabled={isApproving}
                           className="btn btn-primary btn-sm"
                           style={{ gap: '0.5rem' }}
                         >
-                          <CheckCircle2 size={16} />
-                          <span>Approve & Issue Account</span>
+                          {isApproving ? <Loader2 size={16} className="spin" /> : <CheckCircle2 size={16} />}
+                          <span>{isApproving ? 'Approving...' : 'Approve & Issue Account'}</span>
                         </button>
                       </div>
                     </div>
@@ -608,7 +819,8 @@ export const AdminApprovalPage = ({ onSwitchToSeller, onSwitchToCustomer }) => {
                       </div>
                     )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

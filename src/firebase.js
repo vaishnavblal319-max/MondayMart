@@ -45,6 +45,8 @@ export const usersCol = () => collection(db, 'users');
 export const sellersCol = () => collection(db, 'pendingSellers');
 export const productsCol = () => collection(db, 'products');
 export const ordersCol = () => collection(db, 'orders');
+export const notificationsCol = () => collection(db, 'notifications');
+export const settingsCol = () => collection(db, 'settings');
 
 // ─── Re-export Firestore helpers ───────────────────────────────────────────────
 export {

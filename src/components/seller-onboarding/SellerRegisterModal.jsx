@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { X, Store, User, Mail, Phone, MapPin, Upload, Image as ImageIcon, ArrowRight, ShieldCheck } from 'lucide-react';
+import { X, Store, User, Mail, Phone, MapPin, Upload, Image as ImageIcon, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import {
+  MAX_UPLOAD_BYTES,
+  MAX_STORED_DATA_URL_CHARS,
+  compressImageToDataUrl,
+} from '../../utils/imageHelpers';
 
 export const SellerRegisterModal = ({
   isOpen,
@@ -17,24 +22,40 @@ export const SellerRegisterModal = ({
   });
 
   const [previewId, setPreviewId] = useState(formData.idPhotoUrl);
+  const [uploadError, setUploadError] = useState('');
+  const [isProcessingFile, setIsProcessingFile] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewId(reader.result);
-        setFormData((prev) => ({ ...prev, idPhotoUrl: reader.result }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    setUploadError('');
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadError('File exceeds 5MB limit. Please choose a smaller image.');
+      return;
+    }
+
+    setIsProcessingFile(true);
+    try {
+      const processedUrl = await compressImageToDataUrl(file);
+      if (processedUrl.length > MAX_STORED_DATA_URL_CHARS * 1.5) {
+        setUploadError('Image is too large even after compression. Please select a smaller file.');
+        return;
+      }
+      setPreviewId(processedUrl);
+      setFormData((prev) => ({ ...prev, idPhotoUrl: processedUrl }));
+    } catch {
+      setUploadError('Could not process this image file. Please try another JPG or PNG.');
+    } finally {
+      setIsProcessingFile(false);
     }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formData.ownerName || !formData.storeName || !formData.phone) return;
+    if (!formData.ownerName || !formData.storeName || !formData.phone || isProcessingFile) return;
 
     onProceedToOtp(formData);
   };
@@ -210,7 +231,7 @@ export const SellerRegisterModal = ({
                   Click to upload College ID / Proof
                 </span>
                 <span style={{ fontSize: '0.72rem', color: '#a1a1aa' }}>
-                  Supports JPG, PNG or PDF (Max 5MB)
+                  Supports JPG, PNG or WEBP (Max 5MB, auto-optimized)
                 </span>
                 <input
                   type="file"
@@ -246,16 +267,28 @@ export const SellerRegisterModal = ({
                     </div>
                   )}
                 </div>
-                <span className="badge badge-success" style={{ marginTop: '0.4rem', fontSize: '0.7rem' }}>
-                  ✓ ID Document Attached
-                </span>
+                {previewId ? (
+                  <span className="badge badge-success" style={{ marginTop: '0.4rem', fontSize: '0.7rem' }}>
+                    ✓ ID Document Attached
+                  </span>
+                ) : (
+                  <span className="badge badge-secondary" style={{ marginTop: '0.4rem', fontSize: '0.7rem' }}>
+                    {isProcessingFile ? 'Optimizing image…' : 'Optional (or upload ID)'}
+                  </span>
+                )}
               </div>
             </div>
+            {uploadError && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.6rem', color: '#ff3355', fontSize: '0.8rem', fontWeight: 600 }}>
+                <AlertCircle size={15} />
+                <span>{uploadError}</span>
+              </div>
+            )}
           </div>
 
           <div style={{ marginTop: '1.75rem' }}>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.95rem' }}>
-              <span>Proceed to Mobile Phone OTP Verification</span>
+            <button type="submit" disabled={isProcessingFile} className="btn btn-primary" style={{ width: '100%', padding: '0.95rem' }}>
+              <span>{isProcessingFile ? 'Processing Document…' : 'Proceed to Mobile Phone OTP Verification'}</span>
               <ArrowRight size={18} />
             </button>
           </div>
